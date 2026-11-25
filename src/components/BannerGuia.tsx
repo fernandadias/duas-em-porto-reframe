@@ -1,13 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
-import { roteiro5Dias as r } from "@/content/roteiro-5-dias";
 import { d, rota, type Idioma } from "@/lib/i18n";
 import { brl } from "@/lib/preco";
+import { obterProduto } from "@/sanity/conteudo";
 import { botao } from "./estilos";
 import { Icone } from "./Icone";
 
 /** Chamada para a página do guia digital, para quem vai explorar por conta própria. */
-export function BannerGuia({ lang, className = "" }: { lang: Idioma; className?: string }) {
+export async function BannerGuia({ lang, className = "" }: { lang: Idioma; className?: string }) {
+  const r = await obterProduto("roteiro-de-5-dias");
+  if (!r) return null;
   return (
     <aside className={`grid items-center gap-6 rounded-[var(--radius-card)] border border-linha p-5 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-8 sm:p-6 ${className}`}>
       <div className="w-28 rounded-2xl bg-areia p-2 sm:w-32">

@@ -3,7 +3,7 @@
 // Revisão leve na migração (caixa alta, acentos, digitação, travessões); o conteúdo é o delas.
 // No Sanity: documento "post", com o corpo em Portable Text e blocos próprios para vídeo,
 // Instagram, WhatsApp, botão externo e card de passeio.
-import type { Post } from "./tipos";
+import type { Post } from "../../src/content/tipos";
 
 export const posts: Post[] = [
   {

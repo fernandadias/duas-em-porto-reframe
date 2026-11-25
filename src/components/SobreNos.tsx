@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { sobre } from "@/content/sobre";
+import { obterQuemSomos } from "@/sanity/conteudo";
 import { d, t, type Idioma } from "@/lib/i18n";
 import { linkWhatsSimples } from "@/lib/whatsapp";
 import { botao } from "./estilos";
@@ -7,7 +7,8 @@ import { Credencial } from "./Credencial";
 import { Icone } from "./Icone";
 import { Reservado } from "./Reservado";
 
-export function SobreNos({ lang }: { lang: Idioma }) {
+export async function SobreNos({ lang }: { lang: Idioma }) {
+  const sobre = await obterQuemSomos();
   const parceiros = new Intl.ListFormat(lang, { type: "conjunction" }).format(sobre.parceiros);
   return (
     <section id="quem-somos" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 md:px-8 md:pt-28">

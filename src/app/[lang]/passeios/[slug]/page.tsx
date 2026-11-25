@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { comQuem, estilos } from "@/content/categorias";
-import { passeios } from "@/content/passeios";
-import { politicas } from "@/content/politicas";
 import { CardPasseio } from "@/components/Catalogo";
 import { MarcaEstilo } from "@/components/Estilo";
 import { Galeria } from "@/components/Galeria";
@@ -11,14 +9,16 @@ import { Icone } from "@/components/Icone";
 import { Reserva } from "@/components/Reserva";
 import { textoDias } from "@/lib/datas";
 import { d, ehIdioma, rota, t, tl, type Idioma } from "@/lib/i18n";
-import { getPasseio } from "@/lib/preco";
+import { getPasseio, passeios } from "@/lib/preco";
+import { carregarCatalogo, obterPoliticas } from "@/sanity/conteudo";
 
-export function generateStaticParams() {
-  return passeios.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  return (await carregarCatalogo()).passeios.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/passeios/[slug]">): Promise<Metadata> {
   const { lang, slug } = await params;
+  await carregarCatalogo();
   const p = getPasseio(slug);
   if (!p || !ehIdioma(lang)) return {};
   return { title: t(p.nome, lang), description: t(p.resumo, lang), openGraph: { images: [p.fotos[0]] } };
@@ -58,7 +58,7 @@ function Fato({ icone, rotulo, valor }: { icone: string; rotulo: string; valor: 
 
 function Relacionados({ slug, lang }: { slug: string; lang: Idioma }) {
   const p = getPasseio(slug)!;
-  const outros = passeios
+  const outros = passeios()
     .filter((x) => x.slug !== slug)
     .map((x) => ({ x, pontos: x.estilo.filter((e) => p.estilo.includes(e)).length * 2 + x.comQuem.filter((c) => p.comQuem.includes(c)).length }))
     .sort((a, b) => b.pontos - a.pontos || a.x.ordem - b.x.ordem)
@@ -79,6 +79,7 @@ function Relacionados({ slug, lang }: { slug: string; lang: Idioma }) {
 export default async function PaginaPasseio({ params }: PageProps<"/[lang]/passeios/[slug]">) {
   const { lang, slug } = await params;
   if (!ehIdioma(lang)) notFound();
+  const [, politicas] = await Promise.all([carregarCatalogo(), obterPoliticas()]);
   const p = getPasseio(slug);
   if (!p) notFound();
 

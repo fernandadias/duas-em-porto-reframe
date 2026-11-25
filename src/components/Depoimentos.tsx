@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { depoimentos, prints, printsTamanho } from "@/content/depoimentos";
+import type { Depoimento, ImagemMedida } from "@/content/tipos";
 import { d, t, type Idioma } from "@/lib/i18n";
 import { TelaCheia } from "./Galeria";
 import { Icone } from "./Icone";
@@ -17,7 +17,7 @@ const foco = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visib
 const sangria =
   "px-[max(1.25rem,calc((100vw_-_72rem)/2_+_1.25rem))] scroll-px-[max(1.25rem,calc((100vw_-_72rem)/2_+_1.25rem))] md:px-[max(2rem,calc((100vw_-_72rem)/2_+_2rem))] md:scroll-px-[max(2rem,calc((100vw_-_72rem)/2_+_2rem))]";
 
-export function Depoimentos({ lang }: { lang: Idioma }) {
+export function Depoimentos({ lang, depoimentos, prints }: { lang: Idioma; depoimentos: Depoimento[]; prints: ImagemMedida[] }) {
   const [aberto, setAberto] = useState<number | null>(null);
   const faixa = useRef<HTMLUListElement>(null);
   const [ponta, setPonta] = useState({ inicio: true, fim: false });
@@ -33,7 +33,8 @@ export function Depoimentos({ lang }: { lang: Idioma }) {
     el.scrollBy({ left: sentido * el.clientWidth * 0.8, behavior: suave ? "smooth" : "auto" });
   };
   // Na home entra só a frase em destaque; as outras ficam no conteúdo como opção.
-  const destaque = depoimentos.find((x) => x.destaque)!;
+  const destaque = depoimentos.find((x) => x.destaque) ?? depoimentos[0];
+  if (!destaque) return null;
   const traduzido = d("traduzidoDoPt", lang);
   const assinatura = destaque.nome ? `${destaque.nome}, ${t(destaque.contexto, lang)}` : t(destaque.contexto, lang);
 
@@ -60,10 +61,9 @@ export function Depoimentos({ lang }: { lang: Idioma }) {
         aria-label={d("depoimentosTitulo", lang)}
         className={`sem-barra mt-10 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 lg:mt-12 ${sangria}`}
       >
-        {prints.map((src, i) => {
-          const [w, h] = printsTamanho[i];
+        {prints.map((print, i) => {
           return (
-            <li key={src} className="shrink-0 snap-start">
+            <li key={print.src} className="shrink-0 snap-start">
               <button
                 type="button"
                 onClick={() => setAberto(i)}
@@ -71,10 +71,10 @@ export function Depoimentos({ lang }: { lang: Idioma }) {
                 className={`group block overflow-hidden rounded-xl ring-1 ring-white/15 ${foco}`}
               >
                 <Image
-                  src={src}
+                  src={print.src}
                   alt=""
-                  width={w}
-                  height={h}
+                  width={print.largura}
+                  height={print.altura}
                   sizes="(min-width: 640px) 320px, 260px"
                   className="h-60 w-auto transition-opacity group-hover:opacity-85 sm:h-72"
                 />
@@ -101,7 +101,7 @@ export function Depoimentos({ lang }: { lang: Idioma }) {
 
       {aberto !== null &&
         createPortal(
-          <TelaCheia fotos={prints} inicio={aberto} alt={d("depoimentosTitulo", lang)} lang={lang} aoFechar={() => setAberto(null)} />,
+          <TelaCheia fotos={prints.map((p) => p.src)} inicio={aberto} alt={d("depoimentosTitulo", lang)} lang={lang} aoFechar={() => setAberto(null)} />,
           document.body,
         )}
     </section>

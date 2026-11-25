@@ -5,7 +5,10 @@ import { config as faConfig } from "@fortawesome/fontawesome-svg-core";
 import "@fortawesome/fontawesome-svg-core/styles.css";
 import "../globals.css";
 import { Cabecalho } from "@/components/Cabecalho";
+import { CatalogoProvider } from "@/components/CatalogoProvider";
 import { Rodape } from "@/components/Rodape";
+import { carregarCatalogo } from "@/sanity/conteudo";
+import { SanityLive } from "@/sanity/live";
 import { IDIOMAS, ehIdioma, locais } from "@/lib/i18n";
 
 faConfig.autoAddCss = false;
@@ -43,12 +46,19 @@ export const viewport: Viewport = { themeColor: "#ffffff" };
 export default async function Layout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
   if (!ehIdioma(lang)) notFound();
+  // Passeios, pacotes e configuração vêm do Sanity. O navegador recebe a mesma
+  // cópia, para a reserva e o roteiro calcularem preço e datas sem esperar a rede.
+  const catalogo = await carregarCatalogo();
   return (
     <html lang={locais[lang]} className={`${display.variable} ${texto.variable} ${mono.variable}`}>
       <body className="flex min-h-dvh flex-col">
-        <Cabecalho lang={lang} />
-        <div className="flex-1">{children}</div>
-        <Rodape lang={lang} />
+        <CatalogoProvider catalogo={catalogo}>
+          <Cabecalho lang={lang} />
+          <div className="flex-1">{children}</div>
+          <Rodape lang={lang} />
+        </CatalogoProvider>
+        {/* Escuta o Sanity: quando algo é publicado, o cache é revalidado. */}
+        <SanityLive includeDrafts={false} />
       </body>
     </html>
   );

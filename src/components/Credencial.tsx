@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { config } from "@/content/config";
+import { config } from "@/lib/catalogo";
 import { d, type Idioma } from "@/lib/i18n";
 import { Icone } from "./Icone";
 
@@ -45,7 +45,7 @@ export function Credencial({ lang, className = "" }: { lang: Idioma; className?:
         aria-label={d("verCredencial", lang)}
         className={`group relative shrink-0 cursor-zoom-in overflow-hidden rounded-lg border border-linha bg-white p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-verde ${className}`}
       >
-        <Image src={config.cadastur} alt="" width={300} height={214} className="h-full w-auto" />
+        <Image src={config.cadastur.src} alt="" width={config.cadastur.largura} height={config.cadastur.altura} sizes="120px" className="h-full w-auto" />
         <span className="absolute inset-0 grid place-items-center bg-tinta/0 text-white opacity-0 transition group-hover:bg-tinta/35 group-hover:opacity-100">
           <Icone nome="plus" className="text-sm" />
         </span>
@@ -71,10 +71,10 @@ export function Credencial({ lang, className = "" }: { lang: Idioma; className?:
                 <Icone nome="xmark" className="text-lg" />
               </button>
               <Image
-                src={config.cadastur}
-                alt={d("credencialTitulo", lang)}
-                width={1080}
-                height={770}
+                src={config.cadastur.src}
+                alt={config.cadastur.alt || d("credencialTitulo", lang)}
+                width={config.cadastur.largura}
+                height={config.cadastur.altura}
                 sizes="(min-width: 800px) 768px, 100vw"
                 className="h-auto max-h-[78vh] w-full rounded-2xl object-contain"
               />

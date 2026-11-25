@@ -111,6 +111,6 @@ Versão 1, 25/11/2026. Protótipo sem backend: o roteiro fica guardado no navega
 29. **Roteiro de 5 dias, depoimento:** a foto da gruta ao lado da frase da Luiza Alencar é dela? E pode usar o nome e a profissão?
 30. **Roteiro de 5 dias, nome:** no site o guia aparece como "Roteiro de 5 dias", e o nome "Roteiro: Esquinas de Porto" fica no mockup e no aviso legal. É assim que querem chamar?
 
-## Para a versão com Sanity
+## Admin (Sanity)
 
-Cada tipo em `src/content/tipos.ts` vira um schema. A configuração (`config.ts`) vira um documento único. O resto do site não muda: o roteiro continua no navegador e fecha no WhatsApp.
+Desde 25/11/2026 o conteúdo mora no Sanity e é editado em `/studio`. Os caminhos de arquivo citados acima (`src/content/...`) eram do protótipo: hoje cada um é uma tela do Studio. O roteiro continua no navegador e fecha no WhatsApp. Detalhes técnicos no README.

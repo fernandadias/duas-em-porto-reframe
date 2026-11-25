@@ -1,4 +1,4 @@
-import type { PassoComoFunciona } from "./tipos";
+import type { PassoComoFunciona } from "../../src/content/tipos";
 
 // "Como funcionam os passeios?" da home. Fonte: a imagem da seção de mesmo nome em
 // duasemporto.com.br/home-2/ (como-funcionam-os-passeios-em-porto-seguro.png), passada

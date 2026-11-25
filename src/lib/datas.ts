@@ -1,5 +1,5 @@
 // Datas sempre como texto "AAAA-MM-DD" (sem fuso). Só vira Date para calcular.
-import { config } from "@/content/config";
+import { config } from "./catalogo";
 import type { Passeio } from "@/content/tipos";
 import { locais, type Idioma } from "./i18n";
 

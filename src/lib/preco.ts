@@ -1,12 +1,11 @@
-import { passeios } from "@/content/passeios";
-import { pacotes } from "@/content/pacotes";
-import { config } from "@/content/config";
-import type { Faixa, Pacote, Passeio } from "@/content/tipos";
+import { pacotes, passeios } from "./catalogo";
+
+export { passeios };import type { Faixa, Pacote, Passeio } from "@/content/tipos";
 import { dentroDaTabela, diaMes, motivoIndisponivel, type ISO } from "./datas";
 import { d, t, type Idioma } from "./i18n";
 
-export const getPasseio = (slug: string) => passeios.find((p) => p.slug === slug);
-export const getPacote = (slug: string) => pacotes.find((p) => p.slug === slug);
+export const getPasseio = (slug: string) => passeios().find((p) => p.slug === slug);
+export const getPacote = (slug: string) => pacotes().find((p) => p.slug === slug);
 
 // ---------------------------------------------------------------------------
 // Itens do roteiro
@@ -294,5 +293,3 @@ export function precoAPartir(p: Passeio): { preco: number; precoDe?: number } {
     [...pagas].sort((a, b) => a.preco - b.preco)[0];
   return { preco: base?.preco ?? 0, precoDe: base?.precoDe };
 }
-
-export const tabelaValidaAte = config.tabelaValidaAte;

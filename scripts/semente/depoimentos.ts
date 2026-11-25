@@ -1,4 +1,4 @@
-import type { Texto } from "./tipos";
+import type { Texto } from "../../src/content/tipos";
 
 // Depoimentos tirados dos prints que elas já publicam no site atual
 // (public/img/depoimentos). O texto em português é o original, com cortes

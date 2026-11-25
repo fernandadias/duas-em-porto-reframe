@@ -254,3 +254,40 @@ export type ProdutoDigital = {
   /** Endereço no WordPress, para o redirecionamento 301 na versão final. */
   urlAntiga: string;
 };
+
+/** Configuração geral (documento único no Sanity). */
+export type Configuracao = {
+  /** Número que recebe o roteiro, só dígitos com DDI. */
+  whatsapp: string;
+  whatsappExibicao: string;
+  /** A tabela de preços vale para passeios até esta data (AAAA-MM-DD). */
+  tabelaValidaAte: string;
+  /** Até que horas dá para reservar o passeio do dia seguinte (HH:MM). */
+  limiteVespera: string;
+  passeioNoDiaDaChegada: boolean;
+  instagram: string | null;
+  cadastur: ImagemMedida;
+};
+
+export type Socia = { nome: string | null; frase: Texto | null; foto: string | null };
+
+export type QuemSomos = {
+  foto: string | null;
+  fotoAlt: Texto;
+  fotoCredito: Texto;
+  socias: Socia[];
+  parceiros: string[];
+};
+
+export type Depoimento = {
+  nome: string | null;
+  /** Passeio ou origem: "Praia do Espelho e Trancoso", "pelo Instagram". */
+  contexto: Texto;
+  texto: Texto;
+  destaque?: boolean;
+};
+
+export type ProvaSocial = { depoimentos: Depoimento[]; prints: ImagemMedida[] };
+
+/** O que os componentes do navegador precisam para calcular preço, datas e a mensagem. */
+export type Catalogo = { passeios: Passeio[]; pacotes: Pacote[]; config: Configuracao };

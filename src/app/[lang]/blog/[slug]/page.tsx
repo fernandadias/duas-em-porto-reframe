@@ -2,22 +2,18 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { posts } from "@/content/blog";
 import { CorpoPost, dataPost, minutosDeLeitura } from "@/components/Blog";
 import { Icone } from "@/components/Icone";
 import { d, ehIdioma, rota } from "@/lib/i18n";
+import { carregarCatalogo, obterPost, obterPosts } from "@/sanity/conteudo";
 
-export function generateStaticParams() {
-  return posts.map((p) => ({ slug: p.slug }));
-}
-
-function getPost(slug: string) {
-  return posts.find((p) => p.slug === slug);
+export async function generateStaticParams() {
+  return (await obterPosts()).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/blog/[slug]">): Promise<Metadata> {
   const { lang, slug } = await params;
-  const post = getPost(slug);
+  const post = await obterPost(slug);
   if (!post || !ehIdioma(lang)) return {};
   return {
     title: post.titulo,
@@ -29,7 +25,8 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/blog/[slug
 export default async function PaginaPost({ params }: PageProps<"/[lang]/blog/[slug]">) {
   const { lang, slug } = await params;
   if (!ehIdioma(lang)) notFound();
-  const post = getPost(slug);
+  // O card de passeio dentro do post lê o catálogo.
+  const [post, posts] = await Promise.all([obterPost(slug), obterPosts(), carregarCatalogo()]);
   if (!post) notFound();
   const aviso = d("soEmPortugues", lang);
   const outros = posts.filter((p) => p.slug !== post.slug).slice(0, 3);

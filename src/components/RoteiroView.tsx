@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { config } from "@/content/config";
+import { config } from "@/lib/catalogo";
 import { dataCurta, diaMes, hojeISO, motivoIndisponivel, paraDate, somarDias } from "@/lib/datas";
 import { d, locais, rota, t, type Idioma } from "@/lib/i18n";
 import { brl, calcularItem, datasDoItem, estiloDe, getPacote, getPasseio, type Item } from "@/lib/preco";

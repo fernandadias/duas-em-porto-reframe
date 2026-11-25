@@ -11,12 +11,12 @@ export function ehIdioma(v: string): v is Idioma {
 
 export function t(texto: Texto | undefined, lang: Idioma): string {
   if (!texto) return "";
-  return texto[lang] || texto.pt;
+  return texto[lang] || texto.pt || "";
 }
 
 export function tl(lista: Lista | undefined, lang: Idioma): string[] {
   if (!lista) return [];
-  return lista[lang]?.length ? lista[lang] : lista.pt;
+  return (lista[lang]?.length ? lista[lang] : lista.pt) ?? [];
 }
 
 /** Textos da interface. As chaves são em português; os valores, por idioma. */

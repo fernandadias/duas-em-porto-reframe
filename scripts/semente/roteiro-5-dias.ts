@@ -1,4 +1,4 @@
-import type { ProdutoDigital } from "./tipos";
+import type { ProdutoDigital } from "../../src/content/tipos";
 
 // Página de vendas do guia digital "Roteiro: Esquinas de Porto" (roteiro de 5 dias).
 // Fonte: duasemporto.com.br/roteiro-de-5-dias-em-porto-seguro-bahia/ (25/11/2026).

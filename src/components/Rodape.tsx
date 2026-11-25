@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { config } from "@/content/config";
+import { config } from "@/lib/catalogo";
 import { d, rota, type Idioma } from "@/lib/i18n";
 import { linkWhatsSimples } from "@/lib/whatsapp";
 import { Credencial } from "./Credencial";

@@ -2,19 +2,20 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { pacotes } from "@/content/pacotes";
 import { Icone } from "@/components/Icone";
 import { PacoteReserva } from "@/components/PacoteReserva";
 import { diaMes, textoDias } from "@/lib/datas";
 import { d, ehIdioma, rota, t, tl } from "@/lib/i18n";
 import { getPacote, getPasseio } from "@/lib/preco";
+import { carregarCatalogo } from "@/sanity/conteudo";
 
-export function generateStaticParams() {
-  return pacotes.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  return (await carregarCatalogo()).pacotes.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/pacotes/[slug]">): Promise<Metadata> {
   const { lang, slug } = await params;
+  await carregarCatalogo();
   const pc = getPacote(slug);
   if (!pc || !ehIdioma(lang)) return {};
   return { title: `${d("pacote", lang)} ${t(pc.nome, lang)}`, description: t(pc.resumo, lang) };
@@ -23,6 +24,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/pacotes/[s
 export default async function PaginaPacote({ params }: PageProps<"/[lang]/pacotes/[slug]">) {
   const { lang, slug } = await params;
   if (!ehIdioma(lang)) notFound();
+  await carregarCatalogo();
   const pc = getPacote(slug);
   if (!pc) notFound();
   const passeios = pc.passeios.map((s) => getPasseio(s)!).filter(Boolean);

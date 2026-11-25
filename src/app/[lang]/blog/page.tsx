@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { posts } from "@/content/blog";
 import { BannerGuia } from "@/components/BannerGuia";
 import { dataPost, minutosDeLeitura } from "@/components/Blog";
 import { Icone } from "@/components/Icone";
 import { d, ehIdioma, rota, type Idioma } from "@/lib/i18n";
+import { obterPosts } from "@/sanity/conteudo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/blog">): Promise<Metadata> {
   const { lang } = await params;
@@ -25,7 +25,8 @@ function Meta({ data, minutos, lang }: { data: string; minutos: number; lang: Id
 export default async function PaginaBlog({ params }: PageProps<"/[lang]/blog">) {
   const { lang } = await params;
   if (!ehIdioma(lang)) notFound();
-  const [primeiro, ...resto] = posts;
+  const [primeiro, ...resto] = await obterPosts();
+  if (!primeiro) notFound();
   const aviso = d("soEmPortugues", lang);
 
   return (

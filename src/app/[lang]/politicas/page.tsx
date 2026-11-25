@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { politicas } from "@/content/politicas";
-import { config } from "@/content/config";
+import { carregarCatalogo, obterPoliticas } from "@/sanity/conteudo";
 import { Icone } from "@/components/Icone";
 import { d, ehIdioma, t, tl } from "@/lib/i18n";
 import { linkWhatsSimples } from "@/lib/whatsapp";
@@ -14,6 +13,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/politicas"
 export default async function PaginaPoliticas({ params }: PageProps<"/[lang]/politicas">) {
   const { lang } = await params;
   if (!ehIdioma(lang)) notFound();
+  const [{ config }, politicas] = await Promise.all([carregarCatalogo(), obterPoliticas()]);
   return (
     <main className="mx-auto grid max-w-6xl gap-10 px-5 pt-8 md:px-8 md:pt-12 lg:grid-cols-[240px_1fr]">
       <nav className="hidden lg:block" aria-label={d("politicas", lang)}>

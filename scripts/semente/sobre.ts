@@ -1,4 +1,4 @@
-import type { Texto } from "./tipos";
+import type { Texto } from "../../src/content/tipos";
 
 // Bloco "quem somos". No Sanity vira um documento único.
 // Fonte: seção "Quem Somos Nós afinal? As Duas em Porto" da página

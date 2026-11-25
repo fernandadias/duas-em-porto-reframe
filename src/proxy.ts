@@ -12,5 +12,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next|img|icon|favicon|.*\\..*).*)"],
+  // O Studio (/studio) e as rotas de API ficam fora do redirecionamento de idioma.
+  matcher: ["/((?!_next|studio|api|img|icon|favicon|.*\\..*).*)"],
 };

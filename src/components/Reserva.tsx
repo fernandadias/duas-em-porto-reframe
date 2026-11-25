@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { config } from "@/content/config";
+import { config } from "@/lib/catalogo";
 import type { Passeio } from "@/content/tipos";
 import { dataCurta, motivoIndisponivel, primeiraData, textoDias, type ISO } from "@/lib/datas";
 import { d, t, type Idioma } from "@/lib/i18n";

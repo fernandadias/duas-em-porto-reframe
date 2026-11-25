@@ -1,4 +1,4 @@
-import { config } from "@/content/config";
+import { config } from "./catalogo";
 import type { Periodo } from "@/content/tipos";
 import { dataMensagem, diaMes, type ISO } from "./datas";
 import { d, t, type Idioma } from "./i18n";

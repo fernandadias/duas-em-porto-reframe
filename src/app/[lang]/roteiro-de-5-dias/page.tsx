@@ -1,25 +1,29 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { roteiro5Dias as r } from "@/content/roteiro-5-dias";
+import type { ProdutoDigital } from "@/content/tipos";
 import { botao } from "@/components/estilos";
 import { Icone } from "@/components/Icone";
 import { PrintsProduto } from "@/components/PrintsProduto";
 import { d, ehIdioma, type Idioma } from "@/lib/i18n";
 import { brl } from "@/lib/preco";
+import { obterProduto } from "@/sanity/conteudo";
+
+const SLUG = "roteiro-de-5-dias";
 
 // Página de vendas do guia digital. O fechamento é no checkout da Kiwify, não no
 // WhatsApp. Cada botão leva um src próprio, para elas saberem de onde veio a venda.
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/roteiro-de-5-dias">): Promise<Metadata> {
   const { lang } = await params;
-  if (!ehIdioma(lang)) return {};
+  const r = await obterProduto(SLUG);
+  if (!ehIdioma(lang) || !r) return {};
   return { title: r.titulo, description: r.subtitulo, openGraph: { title: r.titulo, description: r.subtitulo, images: [r.mockup.src] } };
 }
 
-const checkout = (origem: string) => `${r.checkout}?src=site-${origem}`;
+const checkout = (r: ProdutoDigital, origem: string) => `${r.checkout}?src=site-${origem}`;
 
-function Preco() {
+function Preco({ r }: { r: ProdutoDigital }) {
   return (
     <div>
       <p className="t-apoio text-tinta-2">
@@ -36,9 +40,9 @@ function Preco() {
   );
 }
 
-function Comprar({ origem, texto, className = "" }: { origem: string; texto: string; className?: string }) {
+function Comprar({ r, origem, texto, className = "" }: { r: ProdutoDigital; origem: string; texto: string; className?: string }) {
   return (
-    <a href={checkout(origem)} className={`${botao.primario} h-13 px-7 ${className}`}>
+    <a href={checkout(r, origem)} className={`${botao.primario} h-13 px-7 ${className}`}>
       {texto}
       <Icone nome="arrow-right" className="text-sm" />
     </a>
@@ -72,6 +76,8 @@ function Aviso({ lang }: { lang: Idioma }) {
 export default async function PaginaRoteiro5Dias({ params }: PageProps<"/[lang]/roteiro-de-5-dias">) {
   const { lang } = await params;
   if (!ehIdioma(lang)) notFound();
+  const r = await obterProduto(SLUG);
+  if (!r) notFound();
 
   return (
     // O guia e a página são em português; só o aviso segue o idioma de quem lê.
@@ -85,9 +91,9 @@ export default async function PaginaRoteiro5Dias({ params }: PageProps<"/[lang]/
           <Aviso lang={lang} />
 
           <div className="mt-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-            <Preco />
+            <Preco r={r} />
             <div className="sm:text-right">
-              <Comprar origem="topo" texto="Quero o roteiro" className="w-full sm:w-auto" />
+              <Comprar r={r} origem="topo" texto="Quero o roteiro" className="w-full sm:w-auto" />
               <p className="t-meta mt-2 text-tinta-2">{r.formasPagamento}</p>
             </div>
           </div>
@@ -234,9 +240,9 @@ export default async function PaginaRoteiro5Dias({ params }: PageProps<"/[lang]/
           <div>
             <p className="t-rotulo text-tinta">{r.oferta}</p>
             <div className="mt-5">
-              <Preco />
+              <Preco r={r} />
             </div>
-            <Comprar origem="preco" texto="Quero o roteiro e os 3 bônus" className="mt-6 w-full sm:w-auto" />
+            <Comprar r={r} origem="preco" texto="Quero o roteiro e os 3 bônus" className="mt-6 w-full sm:w-auto" />
             <p className="t-meta mt-2 text-tinta-2">{r.formasPagamento}</p>
           </div>
           <div className="md:border-l md:border-linha md:pl-16">
@@ -278,7 +284,7 @@ export default async function PaginaRoteiro5Dias({ params }: PageProps<"/[lang]/
             </p>
             <p className="t-preco">{brl(r.preco.por)}</p>
           </div>
-          <a href={checkout("barra")} className={`${botao.primario} t-rotulo-p h-11 px-5 font-semibold`}>
+          <a href={checkout(r, "barra")} className={`${botao.primario} t-rotulo-p h-11 px-5 font-semibold`}>
             Quero o roteiro
           </a>
         </div>

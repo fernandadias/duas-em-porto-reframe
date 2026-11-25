@@ -1,4 +1,4 @@
-import type { SecaoPolitica, Texto } from "./tipos";
+import type { SecaoPolitica, Texto } from "../../src/content/tipos";
 
 // Políticas do site atual, na ordem em que fazem sentido para quem está reservando.
 

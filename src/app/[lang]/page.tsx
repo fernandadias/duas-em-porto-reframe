@@ -1,10 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { comoFunciona } from "@/content/como-funciona";
-import { pacotes } from "@/content/pacotes";
-import { passeios } from "@/content/passeios";
-import { politicas } from "@/content/politicas";
+import type { Pacote } from "@/content/tipos";
 import { Catalogo } from "@/components/Catalogo";
 import { ChegadaHero } from "@/components/Chegada";
 import { BannerGuia } from "@/components/BannerGuia";
@@ -16,6 +13,7 @@ import { diaMes } from "@/lib/datas";
 import { d, ehIdioma, rota, t, tl, type Idioma } from "@/lib/i18n";
 import { brl, faixasDoPacote, getPasseio } from "@/lib/preco";
 import { linkWhatsPersonalizado } from "@/lib/whatsapp";
+import { carregarCatalogo, obterComoFunciona, obterPoliticas, obterProvaSocial } from "@/sanity/conteudo";
 
 function Titulo({ titulo, texto, selo }: { titulo: string; texto?: string; selo?: string }) {
   return (
@@ -32,8 +30,7 @@ function Titulo({ titulo, texto, selo }: { titulo: string; texto?: string; selo?
   );
 }
 
-function CardPacote({ slug, lang }: { slug: string; lang: Idioma }) {
-  const pc = pacotes.find((x) => x.slug === slug)!;
+function CardPacote({ pc, lang }: { pc: Pacote; lang: Idioma }) {
   const ps = pc.passeios.map((s) => getPasseio(s)!).filter(Boolean);
   const adulto = faixasDoPacote(pc)[0];
   const economia = (adulto.precoDe ?? 0) - pc.precoAdulto;
@@ -83,6 +80,12 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!ehIdioma(lang)) notFound();
 
+  const [{ passeios, pacotes }, politicas, comoFunciona, provaSocial] = await Promise.all([
+    carregarCatalogo(),
+    obterPoliticas(),
+    obterComoFunciona(),
+    obterProvaSocial(),
+  ]);
   const duvidas = ["reserva", "cancelamento", "criancas", "chuva"].map((id) => politicas.find((p) => p.id === id)!).filter(Boolean);
 
   return (
@@ -129,11 +132,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <Titulo
           titulo={d("pacotesTitulo", lang)}
           texto={d("pacotesTexto", lang)}
-          selo={d("validoAte", lang, { data: diaMes(pacotes[0].validoAte, lang) })}
+          selo={pacotes[0] && d("validoAte", lang, { data: diaMes(pacotes[0].validoAte, lang) })}
         />
         <div className="mt-8 grid gap-5 md:grid-cols-3">
           {pacotes.map((pc) => (
-            <CardPacote key={pc.slug} slug={pc.slug} lang={lang} />
+            <CardPacote key={pc.slug} pc={pc} lang={lang} />
           ))}
         </div>
         <div className="mt-5 flex flex-col items-start justify-between gap-4 rounded-[var(--radius-card)] border border-linha bg-areia-2 p-5 sm:flex-row sm:items-center">
@@ -181,7 +184,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       <SobreNos lang={lang} />
 
       {/* Depoimentos */}
-      <Depoimentos lang={lang} />
+      <Depoimentos lang={lang} {...provaSocial} />
 
       {/* Guia digital, para quem vai por conta própria */}
       <div className="mx-auto max-w-6xl px-5 pt-20 md:px-8 md:pt-24">

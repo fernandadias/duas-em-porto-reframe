@@ -125,6 +125,7 @@ export function Cabecalho({ lang }: { lang: Idioma }) {
     { href: rota(lang, "/#passeios"), rotulo: d("passeios", lang) },
     { href: rota(lang, "/#pacotes"), rotulo: d("pacotes", lang) },
     { href: rota(lang, "/#como-funciona"), rotulo: d("comoFunciona", lang) },
+    { href: rota(lang, "/blog"), rotulo: d("blog", lang) },
     { href: rota(lang, "/politicas"), rotulo: d("politicas", lang) },
   ];
 

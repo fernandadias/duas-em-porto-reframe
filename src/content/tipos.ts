@@ -162,3 +162,39 @@ export type SecaoPolitica = {
   titulo: Texto;
   itens: Lista;
 };
+
+/**
+ * Trecho de texto corrido do blog. No Sanity: span do Portable Text, com as marcas
+ * de link e negrito. "\n" é quebra de linha. Link que começa com "/" é interno.
+ */
+export type Trecho = string | { texto: string; link?: string; negrito?: boolean };
+
+/** Bloco do corpo de um post. No Sanity: o array do Portable Text, com tipos próprios. */
+export type BlocoPost =
+  | { tipo: "paragrafo"; trechos: Trecho[] }
+  | { tipo: "destaque"; trechos: Trecho[] }
+  | { tipo: "titulo"; texto: string }
+  | { tipo: "lista"; itens: Trecho[][] }
+  | { tipo: "imagem"; src: string; largura: number; altura: number; alt: string; legenda?: string }
+  | { tipo: "video"; youtube: string; titulo: string; inicio?: number }
+  | { tipo: "instagram"; url: string }
+  /** Botão do WhatsApp, com a mensagem que já vai escrita. */
+  | { tipo: "whatsapp"; mensagem: string }
+  /** Botão para fora do site (Booking, por exemplo). */
+  | { tipo: "botao"; texto: string; href: string }
+  /** Card de um passeio do catálogo, com preço e link para reservar. */
+  | { tipo: "passeio"; slug: string };
+
+/** Post do blog. Só em português nesta versão. */
+export type Post = {
+  slug: string;
+  titulo: string;
+  /** Uma ou duas frases: vai na lista do blog e na descrição para busca. */
+  resumo: string;
+  /** AAAA-MM-DD. */
+  data: string;
+  capa: { src: string; largura: number; altura: number; alt: string };
+  /** Endereço no WordPress, para o redirecionamento 301 quando o site novo entrar no domínio. */
+  urlAntiga: string;
+  corpo: BlocoPost[];
+};

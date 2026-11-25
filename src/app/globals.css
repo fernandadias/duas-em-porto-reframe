@@ -75,7 +75,9 @@
   h4 {
     text-wrap: balance;
   }
-  p {
+  p,
+  li,
+  figcaption {
     text-wrap: pretty;
   }
   :focus-visible {

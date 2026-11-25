@@ -56,6 +56,14 @@ Versão 1, 25/11/2026. Protótipo sem backend: o roteiro fica guardado no navega
 - Depois do envio, o roteiro mostra "Roteiro enviado", com "Copiar mensagem" para quando o WhatsApp não abre. Se a pessoa muda alguma coisa depois, o site pede para mandar de novo. Trocar de idioma não conta como mudança.
 - Remover um passeio ou limpar o roteiro não pede confirmação: aparece "Desfazer" por 7 segundos.
 
+**Blog**
+- Os 5 posts do WordPress foram migrados só em português (`src/content/blog.ts`). Em inglês e espanhol, a lista e o post avisam que o artigo está em português e que o navegador traduz.
+- Revisão leve na migração: caixa alta dos títulos, acentos, erros de digitação e travessões. O conteúdo é o delas. Os resumos da lista são meus, tirados do texto de cada post.
+- Cada passeio citado num post virou um card com o preço atual e o link para reservar. Os botões de WhatsApp levam uma mensagem com o nome do artigo.
+- Os vídeos do YouTube entram no post. O reel do Instagram vira um link.
+- Capas: o post de barcos não tinha, entrou a foto do Barco Pirata. A da Fazenda Mãe Tereza era uma arte com "Faça sua reserva" escrito; entrou a foto do lago.
+- O endereço antigo de cada post fica guardado (`urlAntiga`), para redirecionar quando o site novo entrar no domínio.
+
 **Categorias**
 - Dois filtros em vez de uma lista só:
   - "Com quem você vem?": casal, família, com crianças, amigos, viagem solo.
@@ -79,7 +87,7 @@ Versão 1, 25/11/2026. Protótipo sem backend: o roteiro fica guardado no navega
 11. **Coroa Vermelha:** a parada é na praia de Coroa Vermelha ou do Mutá. Quem escolhe?
 12. **Categorias:** conferir em que categorias cada passeio entra.
 13. **Fotos:** muitas são do WhatsApp, com marca d'água e resolução baixa. Para a versão final, valem fotos originais.
-14. **Redes sociais:** o site atual não linka nenhuma. Se quiserem Instagram no rodapé, preciso do endereço.
+14. **Redes sociais:** os posts do blog linkam o Instagram `instagram.com/duasemporto` e o YouTube `@duasemporto`, mas o post de barcos cita "@duasemportoseguro". Qual é o certo? Com isso confirmado, os dois entram no rodapé (`config.instagram`).
 15. **Quem somos:** nomes (Carla e Laura), história, missão e foto saíram da seção "Quem Somos Nós afinal?" da página do roteiro de 5 dias. Falta a frase de cada uma (o passeio preferido, o que não pode faltar em Porto), que segue em lugar reservado (`src/content/sobre.ts`). Confirmar se os 8.573 clientes, número de 2024, ainda valem, e se as duas mulheres da foto nova do hero são elas (aí a foto ganha descrição com o nome delas).
 16. **Texto novo na voz delas:** o hero e o "quem somos" dizem que elas acompanham pelo WhatsApp do primeiro oi até o "bom passeio" no embarque, e que confirmam o horário de busca no hotel. Tirei isso dos prints, mas elas precisam confirmar que é assim com todo cliente.
 17. **Depoimentos:** usei 5 citações dos prints que elas já publicam, só com o primeiro nome e com as abreviações escritas por extenso. Confirmar se pode, e se preferem outras citações (`src/content/depoimentos.ts`). Embaixo das citações, uma faixa mostra os 24 prints que já estão no site atual (conversas, comentários e stories); qualquer um sai tirando o arquivo de `public/img/depoimentos/` e o tamanho dele da lista.
@@ -88,6 +96,8 @@ Versão 1, 25/11/2026. Protótipo sem backend: o roteiro fica guardado no navega
 20. **Turista estrangeiro:** como paga o sinal sem conta no Brasil? As políticas dizem "Pix ou transferência" em "Como funciona a reserva" e "apenas via Pix" em "Formas de pagamento". Em inglês e espanhol, o roteiro explica o que é Pix e pede para avisar no chat.
 21. **Barco cancelado pela Marinha:** o sinal volta ou a reserva é remarcada? As políticas não dizem.
 22. **Bandeiras:** o espanhol usa a bandeira da Argentina e o inglês, a dos Estados Unidos. Confirmar.
+23. **Preços nos posts:** o do Recife de Fora cita os valores de julho e o da Fazenda Mãe Tereza mostra o cardápio de 2023. Manter, atualizar ou tirar? O card do passeio ao lado já mostra o preço da tabela.
+24. **Blog revisado:** conferir a revisão leve e os resumos que escrevi.
 
 ## Para a versão com Sanity
 

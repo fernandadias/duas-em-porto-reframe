@@ -421,6 +421,26 @@ const dic = {
 
   // layout
   escolher: { pt: "Escolher", en: "Choose", es: "Elegir" },
+
+  // blog
+  blog: { pt: "Blog", en: "Blog", es: "Blog" },
+  blogTitulo: { pt: "Dicas de quem mora em Porto", en: "Tips from locals in Porto Seguro", es: "Consejos de quienes viven en Porto" },
+  blogTexto: {
+    pt: "Passeios, hotéis e lugares que a gente conhece de perto, com os vídeos do nosso canal.",
+    en: "Tours, hotels and places we know up close, with videos from our channel.",
+    es: "Paseos, hoteles y lugares que conocemos de cerca, con los videos de nuestro canal.",
+  },
+  soEmPortugues: {
+    pt: "",
+    en: "Our articles are only in Portuguese for now. Your browser can translate them.",
+    es: "Por ahora, nuestros artículos están solo en portugués. Tu navegador puede traducirlos.",
+  },
+  lerArtigo: { pt: "Ler o artigo", en: "Read the article", es: "Leer el artículo" },
+  minutosLeitura: { pt: "{n} min de leitura", en: "{n} min read", es: "{n} min de lectura" },
+  verNoInstagram: { pt: "Ver o vídeo no Instagram", en: "Watch it on Instagram", es: "Ver el video en Instagram" },
+  verOPasseio: { pt: "Ver o passeio", en: "See the tour", es: "Ver el paseo" },
+  maisDoBlog: { pt: "Mais do blog", en: "More from the blog", es: "Más del blog" },
+  videoDoCanal: { pt: "Vídeo do canal Duas em Porto", en: "Video from the Duas em Porto channel", es: "Video del canal Duas em Porto" },
 } satisfies Record<string, Texto>;
 
 export type ChaveDic = keyof typeof dic;

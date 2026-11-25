@@ -1,0 +1,197 @@
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { pacotes } from "@/content/pacotes";
+import { passeios } from "@/content/passeios";
+import { politicas } from "@/content/politicas";
+import { Catalogo } from "@/components/Catalogo";
+import { ChegadaHero } from "@/components/Chegada";
+import { Depoimentos } from "@/components/Depoimentos";
+import { SobreNos } from "@/components/SobreNos";
+import { Icone } from "@/components/Icone";
+import { botao } from "@/components/estilos";
+import { diaMes } from "@/lib/datas";
+import { d, ehIdioma, rota, t, tl, type Idioma } from "@/lib/i18n";
+import { brl, faixasDoPacote, getPasseio } from "@/lib/preco";
+import { linkWhatsPersonalizado } from "@/lib/whatsapp";
+
+function Titulo({ titulo, texto, selo }: { titulo: string; texto?: string; selo?: string }) {
+  return (
+    <div className="max-w-2xl">
+      <h2 className="t-titulo">{titulo}</h2>
+      {texto && <p className="t-destaque mt-3 text-tinta-2">{texto}</p>}
+      {selo && (
+        <p className="t-meta mt-4 inline-flex items-center gap-2 rounded-full bg-ambar-claro px-3 py-1.5 font-semibold text-ambar-escuro">
+          <Icone nome="tag" className="text-xs" />
+          {selo}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function CardPacote({ slug, lang }: { slug: string; lang: Idioma }) {
+  const pc = pacotes.find((x) => x.slug === slug)!;
+  const ps = pc.passeios.map((s) => getPasseio(s)!).filter(Boolean);
+  const adulto = faixasDoPacote(pc)[0];
+  const economia = (adulto.precoDe ?? 0) - pc.precoAdulto;
+  return (
+    <Link
+      href={rota(lang, `/pacotes/${pc.slug}`)}
+      className="group flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-papel shadow-card transition-shadow hover:shadow-flutua"
+    >
+      <div className="grid h-40 grid-cols-3 gap-0.5 bg-papel">
+        {ps.slice(0, 3).map((p) => (
+          <div key={p.slug} className="relative overflow-hidden">
+            <Image src={p.fotos[0]} alt="" fill sizes="160px" className="object-cover transition-transform duration-500 group-hover:scale-105" />
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-1 flex-col p-5">
+        <h3 className="t-card">{t(pc.nome, lang)}</h3>
+        <ol className="t-apoio mt-3 space-y-1.5 text-tinta-2">
+          {ps.map((p, i) => (
+            <li key={p.slug} className="flex items-center gap-2.5">
+              <span className="numeros t-meta grid h-5 w-5 shrink-0 place-items-center rounded-full bg-areia-2 font-semibold text-tinta">{i + 1}</span>
+              {t(p.nomeCurto, lang)}
+            </li>
+          ))}
+        </ol>
+        <div className="mt-auto flex items-end justify-between gap-3 pt-5">
+          <div>
+            {economia > 0 && (
+              <p className="t-meta mb-1.5 inline-flex rounded-full bg-ambar-claro px-2.5 py-0.5 font-semibold text-ambar-escuro">
+                {d("economia", lang, { v: brl(economia) })}
+              </p>
+            )}
+            <p className="t-preco">
+              {brl(pc.precoAdulto)} <span className="t-meta font-sans font-normal text-tinta-2">{d("porAdulto", lang)}</span>
+            </p>
+          </div>
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-verde-claro text-verde transition-colors group-hover:bg-verde group-hover:text-white">
+            <Icone nome="arrow-right" className="text-sm" />
+          </span>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+export default async function Home({ params }: PageProps<"/[lang]">) {
+  const { lang } = await params;
+  if (!ehIdioma(lang)) notFound();
+
+  const passos = [
+    { n: 1, titulo: d("passo1Titulo", lang), texto: d("passo1Texto", lang), icone: "calendar-days" },
+    { n: 2, titulo: d("passo2Titulo", lang), texto: d("passo2Texto", lang), icone: "whatsapp" },
+    { n: 3, titulo: d("passo3Titulo", lang), texto: d("passo3Texto", lang), icone: "wallet" },
+  ];
+  const duvidas = ["reserva", "cancelamento", "criancas", "chuva"].map((id) => politicas.find((p) => p.id === id)!).filter(Boolean);
+
+  return (
+    <main>
+      {/* Hero */}
+      <section className="relative">
+        <div className="absolute inset-0 overflow-hidden">
+          <Image src="/img/trancoso/06.jpg" alt="" fill priority sizes="100vw" className="object-cover object-[50%_62%]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0c1d16]/90 via-[#0c1d16]/45 to-[#0c1d16]/10" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0c1d16]/55 via-[#0c1d16]/20 to-transparent" />
+        </div>
+        <div className="relative mx-auto flex min-h-[600px] max-w-6xl flex-col justify-end px-5 pb-10 pt-28 md:min-h-[640px] md:px-8 md:pb-14">
+          <h1 className="t-display max-w-5xl text-white">
+            {d("heroTitulo", lang)
+              .split(/(?<=\.)\s+/)
+              .map((frase) => (
+                <span key={frase} className="block">
+                  {frase}
+                </span>
+              ))}
+          </h1>
+          <p className="t-destaque mt-5 max-w-xl text-white/90">{d("heroTexto", lang)}</p>
+          <div className="mt-8 max-w-xl">
+            <ChegadaHero lang={lang} />
+          </div>
+        </div>
+      </section>
+
+      {/* Catálogo */}
+      <section id="passeios" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-16 md:px-8 md:pt-20">
+        <Titulo titulo={d("catalogoTitulo", lang)} texto={d("catalogoTexto", lang)} />
+        <div className="mt-8">
+          <Catalogo passeios={passeios} lang={lang} />
+        </div>
+      </section>
+
+      {/* Pacotes */}
+      <section id="pacotes" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 md:px-8 md:pt-24">
+        <Titulo
+          titulo={d("pacotesTitulo", lang)}
+          texto={d("pacotesTexto", lang)}
+          selo={d("validoAte", lang, { data: diaMes(pacotes[0].validoAte, lang) })}
+        />
+        <div className="mt-8 grid gap-5 md:grid-cols-3">
+          {pacotes.map((pc) => (
+            <CardPacote key={pc.slug} slug={pc.slug} lang={lang} />
+          ))}
+        </div>
+        <div className="mt-5 flex flex-col items-start justify-between gap-4 rounded-[var(--radius-card)] border border-linha bg-areia-2 p-5 sm:flex-row sm:items-center">
+          <p className="t-corpo text-tinta-2">{d("roteiroPersonalizado", lang)}</p>
+          <a href={linkWhatsPersonalizado(lang)} target="_blank" rel="noopener noreferrer" className={`${botao.secundario} t-rotulo-p h-11 shrink-0`}>
+            <Icone nome="whatsapp" className="text-base text-[#157a43]" />
+            {d("falarSobrePacotes", lang)}
+          </a>
+        </div>
+      </section>
+
+      {/* Como funciona */}
+      <section id="como-funciona" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 md:px-8 md:pt-24">
+        <Titulo titulo={d("comoFunciona", lang)} />
+        <ol className="mt-8 grid gap-5 md:grid-cols-3">
+          {passos.map((p) => (
+            <li key={p.n} className="relative rounded-[var(--radius-card)] bg-papel p-6 shadow-card">
+              <div className="flex items-center gap-3">
+                <span className="numeros t-rotulo grid h-9 w-9 place-items-center rounded-full bg-verde text-white">{p.n}</span>
+                <Icone nome={p.icone} className="text-lg text-tinta-3" />
+              </div>
+              <h3 className="t-card mt-4">{p.titulo}</h3>
+              <p className="t-apoio mt-1.5 text-tinta-2">{p.texto}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* Quem somos: as duas */}
+      <SobreNos lang={lang} />
+
+      {/* Depoimentos */}
+      <Depoimentos lang={lang} />
+
+      {/* Dúvidas */}
+      <section className="mx-auto max-w-3xl px-5 pt-20 md:px-8 md:pt-24">
+        <Titulo titulo={d("duvidasTitulo", lang)} />
+        <div className="mt-6 divide-y divide-linha rounded-[var(--radius-card)] bg-papel px-5 shadow-card md:px-6">
+          {duvidas.map((s) => (
+            <details key={s.id} className="group py-4">
+              <summary className="t-rotulo flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
+                {t(s.titulo, lang)}
+                <Icone nome="chevron-down" className="text-xs text-tinta-3 transition-transform group-open:rotate-180" />
+              </summary>
+              <ul className="t-corpo mt-3 max-w-[60ch] space-y-2 text-tinta-2">
+                {tl(s.itens, lang).map((x) => (
+                  <li key={x} className="flex gap-2.5">
+                    <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-tinta-3" />
+                    {x}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ))}
+        </div>
+        <Link href={rota(lang, "/politicas")} className="t-rotulo-p mt-4 inline-flex items-center gap-2 font-semibold text-verde underline-offset-4 hover:underline">
+          {d("verTodasPoliticas", lang)}
+          <Icone nome="arrow-right" className="text-xs" />
+        </Link>
+      </section>
+    </main>
+  );
+}

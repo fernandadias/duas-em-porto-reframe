@@ -3,16 +3,34 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import BandeiraAR from "country-flag-icons/react/3x2/AR";
+import BandeiraBR from "country-flag-icons/react/3x2/BR";
+import BandeiraUS from "country-flag-icons/react/3x2/US";
 import { IDIOMAS, d, nomesIdioma, rota, type Idioma } from "@/lib/i18n";
 import { useCarregado, useRoteiro } from "@/lib/roteiro";
 import { linkWhatsSimples } from "@/lib/whatsapp";
 import { Icone } from "./Icone";
 
+// Bandeira de cada idioma (SVG do country-flag-icons, MIT). O espanhol usa a da
+// Argentina porque é de lá a maior parte do público hispânico. A confirmar com as clientes.
+const bandeiras = { pt: BandeiraBR, en: BandeiraUS, es: BandeiraAR } satisfies Record<Idioma, unknown>;
+
+/** Bandeira decorativa: o nome do idioma vai sempre ao lado, em texto. */
+function Bandeira({ lang }: { lang: Idioma }) {
+  const Svg = bandeiras[lang];
+  return (
+    <span className="inline-flex h-[14px] w-[21px] shrink-0 overflow-hidden rounded-[3px] outline-1 -outline-offset-1 outline-linha">
+      <Svg aria-hidden="true" className="h-full w-full" />
+    </span>
+  );
+}
+
 function TrocaIdioma({ lang }: { lang: Idioma }) {
   const caminho = usePathname();
   const [aberto, setAberto] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const idMenu = useId();
   useEffect(() => {
     if (!aberto) return;
     const fora = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setAberto(false);
@@ -31,23 +49,29 @@ function TrocaIdioma({ lang }: { lang: Idioma }) {
         type="button"
         onClick={() => setAberto((v) => !v)}
         aria-expanded={aberto}
-        aria-label={d("idioma", lang)}
-        className="t-rotulo-p flex h-10 items-center gap-1.5 rounded-full px-3 font-medium text-tinta-2 transition-colors hover:bg-areia-2 hover:text-tinta"
+        aria-controls={idMenu}
+        aria-label={`${d("idioma", lang)}: ${nomesIdioma[lang]}`}
+        className="t-rotulo-p flex h-10 items-center gap-2 rounded-full px-3 font-medium text-tinta-2 transition-colors hover:bg-areia-2 hover:text-tinta"
       >
-        <Icone nome="globe" className="text-[0.9rem]" />
-        <span className="uppercase">{lang}</span>
+        <Bandeira lang={lang} />
+        <span className="uppercase sm:hidden">{lang}</span>
+        <span className="hidden sm:inline">{nomesIdioma[lang]}</span>
+        <Icone nome="chevron-down" className={`text-xs text-tinta-3 transition-transform ${aberto ? "rotate-180" : ""}`} />
       </button>
       {aberto && (
-        <ul className="absolute right-0 top-12 z-50 w-40 overflow-hidden rounded-2xl border border-linha bg-papel p-1 shadow-flutua">
+        <ul id={idMenu} className="absolute right-0 top-12 z-50 w-44 overflow-hidden rounded-2xl border border-linha-forte bg-papel p-1">
           {IDIOMAS.map((l) => (
             <li key={l}>
               <Link
                 href={`/${l}${resto}`}
                 onClick={() => setAberto(false)}
-                className={`t-rotulo-p flex items-center justify-between rounded-xl px-3 py-2.5 ${l === lang ? "bg-verde-claro font-semibold text-verde" : "text-tinta hover:bg-areia"}`}
+                className={`t-rotulo-p flex items-center gap-2.5 rounded-xl px-3 py-2.5 ${l === lang ? "bg-verde-claro font-semibold text-verde" : "text-tinta hover:bg-areia"}`}
                 hrefLang={l}
+                lang={l}
+                aria-current={l === lang ? "true" : undefined}
               >
-                {nomesIdioma[l]}
+                <Bandeira lang={l} />
+                <span className="flex-1">{nomesIdioma[l]}</span>
                 {l === lang && <Icone nome="check" className="text-xs" />}
               </Link>
             </li>
@@ -74,6 +98,29 @@ export function Cabecalho({ lang }: { lang: Idioma }) {
     anterior.current = n;
   }, [n]);
 
+  // No topo da página o cabeçalho fica alto (só a partir de lg). Depois de rolar,
+  // volta ao compacto. Os dois limites diferentes evitam o vaivém: ao encolher, o
+  // conteúdo sobe 45 px e a rolagem não pode cair de volta abaixo do limite de subir.
+  const [topo, setTopo] = useState(true);
+  useEffect(() => {
+    let quadro = 0;
+    const medir = () => {
+      quadro = 0;
+      const y = window.scrollY;
+      setTopo((alto) => (alto ? y < 96 : y < 16));
+    };
+    const aoRolar = () => {
+      if (!quadro) quadro = requestAnimationFrame(medir);
+    };
+    medir();
+    window.addEventListener("scroll", aoRolar, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", aoRolar);
+      cancelAnimationFrame(quadro);
+    };
+  }, []);
+  const suave = "motion-safe:transition-[height] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.22,1,0.36,1)]";
+
   const nav = [
     { href: rota(lang, "/#passeios"), rotulo: d("passeios", lang) },
     { href: rota(lang, "/#pacotes"), rotulo: d("pacotes", lang) },
@@ -83,11 +130,18 @@ export function Cabecalho({ lang }: { lang: Idioma }) {
 
   return (
     <header className="sticky top-0 z-40">
-      <div className="arco-iris h-[3px]" />
-      <div className="border-b border-linha bg-areia/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-5 md:px-8">
+      <div className={`arco-iris h-[3px] ${topo ? "lg:h-2" : ""} ${suave}`} />
+      <div className="border-b border-linha bg-papel">
+        <div className={`mx-auto flex h-16 max-w-6xl items-center gap-4 px-5 md:px-8 ${topo ? "lg:h-[104px]" : ""} ${suave}`}>
           <Link href={rota(lang)} className="shrink-0" aria-label="Duas em Porto">
-            <Image src="/img/marca/logo-preta.png" alt="Duas em Porto" width={678} height={386} priority className="h-9 w-auto" />
+            <Image
+              src="/img/marca/logo-preta.png"
+              alt="Duas em Porto"
+              width={678}
+              height={386}
+              priority
+              className={`h-9 w-auto ${topo ? "lg:h-16" : ""} ${suave}`}
+            />
           </Link>
           <nav className="ml-6 hidden items-center gap-1 lg:flex" aria-label="Principal">
             {nav.map((l) => (

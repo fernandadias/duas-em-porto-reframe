@@ -300,11 +300,22 @@ const dic = {
   verConversa: { pt: "Ver a conversa", en: "See the chat", es: "Ver la conversación" },
   verTodasConversas: { pt: "Ver as {n} conversas", en: "See all {n} chats", es: "Ver las {n} conversaciones" },
   traduzidoDoPt: { pt: "", en: "Translated from Portuguese", es: "Traducido del portugués" },
-  sobreTitulo: { pt: "Oi! A gente é a Duas em Porto.", en: "Hi! We're Duas em Porto.", es: "¡Hola! Somos Duas em Porto." },
+  // Fatos da seção "Quem Somos Nós afinal? As Duas em Porto" do site atual
+  // (página do roteiro de 5 dias). O número de clientes é o de lá: confirmar se mudou.
+  sobreTitulo: {
+    pt: "Oi! A gente é a Carla e a Laura, as Duas em Porto.",
+    en: "Hi! We're Carla and Laura, the two behind Duas em Porto.",
+    es: "¡Hola! Somos Carla y Laura, las dos de Duas em Porto.",
+  },
   sobreTexto: {
-    pt: "Somos duas, e é com a gente que você fala do primeiro oi até o “bom passeio” na hora do embarque. A gente monta seus dias, confirma o horário de busca no seu hotel e acompanha tudo pelo WhatsApp enquanto você aproveita.",
-    en: "There are two of us, and we're who you talk to from the first hello to the “have a great tour” when you board. We plan your days, confirm the pickup time at your hotel and follow along on WhatsApp while you enjoy it.",
-    es: "Somos dos, y con nosotras hablás desde el primer hola hasta el “buen paseo” cuando embarcás. Armamos tus días, confirmamos el horario de búsqueda en tu hotel y te acompañamos por WhatsApp mientras disfrutás.",
+    pt: "Somos guias de turismo apaixonadas por Porto Seguro. Viemos como turistas algumas vezes antes de trocar São Paulo por Porto, em 2020. A Duas em Porto nasceu nesse mesmo ano, de forma amadora, e virou oficial em 2023, durante a nossa formação como guias de turismo pelo Senac.",
+    en: "We're tour guides who fell in love with Porto Seguro. We came here as tourists a few times before moving from São Paulo to Porto in 2020. Duas em Porto started that same year, informally, and became official in 2023, while we were training as tour guides at Senac.",
+    es: "Somos guías de turismo enamoradas de Porto Seguro. Vinimos como turistas algunas veces antes de mudarnos de São Paulo a Porto, en 2020. Duas em Porto nació ese mismo año, de manera informal, y se hizo oficial en 2023, durante nuestra formación como guías de turismo en el Senac.",
+  },
+  sobreMissao: {
+    pt: "Nossa missão é entregar a você a viagem que a gente gostaria de ter tido. Já atendemos mais de 8.573 clientes, e o nosso jeito é sempre o mesmo: o melhor atendimento, pra te ver sorrir durante a viagem.",
+    en: "Our mission is to give you the trip we wish we'd had. We've looked after more than 8,573 travelers so far, always the same way: the best service we can give, so we see you smiling on your trip.",
+    es: "Nuestra misión es darte el viaje que nos hubiera gustado tener. Ya atendimos a más de 8.573 clientes, siempre de la misma forma: con la mejor atención, para verte sonreír durante tu viaje.",
   },
   sobreConfianca: {
     pt: "A agência é cadastrada no Ministério do Turismo (Cadastur), os guias são credenciados e os passeios saem com parceiros que a gente conhece de perto: {parceiros}.",

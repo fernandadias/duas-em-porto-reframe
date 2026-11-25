@@ -19,9 +19,18 @@ export function SobreNos({ lang }: { lang: Idioma }) {
     <section id="quem-somos" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 md:px-8 md:pt-28">
       <div className="grid items-center gap-10 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:gap-16">
         {sobre.foto ? (
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-card)] md:aspect-[4/5]">
-            <Image src={sobre.foto} alt="Duas em Porto" fill sizes="(min-width: 768px) 460px, 100vw" className="object-cover" />
-          </div>
+          <figure>
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius-card)]">
+              <Image
+                src={sobre.foto}
+                alt={t(sobre.fotoAlt, lang)}
+                fill
+                sizes="(min-width: 1152px) 470px, (min-width: 768px) 42vw, 100vw"
+                className="object-cover object-[50%_72%]"
+              />
+            </div>
+            <figcaption className="t-meta mt-2.5 text-tinta-2">{t(sobre.fotoCredito, lang)}</figcaption>
+          </figure>
         ) : (
           <div className="grid aspect-[4/3] place-items-center rounded-[var(--radius-card)] border-2 border-dashed border-linha-forte bg-areia-2 p-8 text-center md:aspect-[4/5]">
             <div>
@@ -37,6 +46,7 @@ export function SobreNos({ lang }: { lang: Idioma }) {
         <div>
           <h2 className="t-titulo">{d("sobreTitulo", lang)}</h2>
           <p className="t-destaque mt-5 max-w-[56ch] text-tinta-2">{d("sobreTexto", lang)}</p>
+          <p className="t-destaque mt-4 max-w-[56ch] text-tinta-2">{d("sobreMissao", lang)}</p>
 
           <div className="mt-8 grid gap-6 border-t border-linha pt-6 sm:grid-cols-2">
             {sobre.socias.map((s, i) => (

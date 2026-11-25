@@ -14,6 +14,7 @@ Versão 1, 25/11/2026. Protótipo sem backend: o roteiro fica guardado no navega
 - Reserva para o dia seguinte só até 20h. **Esse horário é palpite meu**, confirmar.
 - No Recife de Fora, no Barco Pirata e no jet ski, a pessoa escolhe a data e o horário é confirmado no WhatsApp.
 - O calendário marca com um ponto os dias que já têm passeio no roteiro.
+- Dias sem passeios (Configuração geral, no Studio) ficam riscados em todos os calendários, e ninguém consegue marcar. A legenda diz quais são. Passeio que já estava no roteiro nesse dia ganha o aviso "Não temos passeios nesse dia".
 
 **Choque no mesmo dia**
 - Dois passeios de dia inteiro no mesmo dia (Trancoso e Caraíva, por exemplo) bloqueiam o envio até a pessoa trocar a data de um deles.
@@ -22,6 +23,9 @@ Versão 1, 25/11/2026. Protótipo sem backend: o roteiro fica guardado no navega
 - By Night e jet ski não chocam com nada.
 
 **Preço e sinal**
+- Os valores ficam na tela **Valores** do Studio, em dois blocos: normal e alta temporada. Cada linha tem valor passado (o riscado), adulto, criança, sinal adulto e sinal criança. Passeio novo aparece na tela sozinho.
+- No cadastro do passeio, cada faixa diz qual valor usa: de adulto, de criança, não paga, ou valor próprio (uma linha só dela, como cada opção do jet ski). A máquina do quadriciclo e o mergulhador usam a coluna de adulto; o acompanhante do mergulho, a de criança.
+- Valor vazio aparece como "valor a confirmar" e fica fora do total. Sinal vazio é combinado no WhatsApp.
 - Preço por faixa de idade. A idade em que a pessoa passa a pagar como adulto é deduzida da faixa de criança (criança de 2 a 5, então adulto a partir de 6).
 - Bebê de 0 a 1 ano não paga, pela política geral.
 - O quadriciclo é cobrado por máquina (2 adultos), e só entra uma criança de até 7 anos por máquina.
@@ -30,24 +34,22 @@ Versão 1, 25/11/2026. Protótipo sem backend: o roteiro fica guardado no navega
 - O sinal é a soma dos sinais por pessoa. O restante, pago no dia com o guia, é o total menos o sinal.
 - A Reserva da Jaqueira exige no mínimo 2 pessoas.
 
-**Tabela de preços**
-- Os preços valem para passeios até 19/12/2026 (`config.tabelaValidaAte`). Passeio marcado depois disso aparece como "valor a confirmar" e fica fora do total. A mensagem do WhatsApp avisa.
+**Alta temporada**
+- Os períodos ficam na Configuração geral (início e fim; os dois dias entram). Vale a data do passeio, não a da reserva: no mesmo roteiro pode ter um passeio com valor normal e outro com valor de alta.
+- Pacote com alguma data na alta temporada usa o valor de alta do pacote.
+- Data na alta sem valor de alta cadastrado aparece como "valor a confirmar", e a reserva continua.
+- O site avisa quando a alta começa: "Alta temporada de 20/12 a 28/02: os valores mudam." O aviso aparece nos títulos de passeios e pacotes da home, no painel de reserva e na página do pacote. No roteiro, o passeio na alta ganha a etiqueta "Alta temporada", e a mensagem do WhatsApp diz "Valor (alta temporada)".
+- A data não bloqueia nada: dá para marcar passeio e pacote em qualquer dia depois da chegada.
 
-**Adicionais**
-- Entram só onde já existem no site atual:
-
-| Passeio | Adicional | Cobrança |
-|---|---|---|
-| Recife de Fora | Transfer do hotel (+R$ 25 adulto, +R$ 30 criança), vem marcado | entra no total |
-| Quadriciclos | Crocs, R$ 10 o par | pago no local |
-| Coroa Alta | Banho de lama, R$ 10 por pessoa | pago no local |
-| Coroa Alta | Almoço em Santo André | pago no local, só marca interesse |
-| Jaqueira | Almoço no restaurante da reserva | pago no local, só marca interesse |
-
-- O que é pago no local aparece separado no resumo, para a pessoa saber antes e para elas saberem o que a pessoa quer.
+**Transfer**
+- O único adicional é o transfer, e só onde ele é opcional (hoje, o Recife de Fora). No cadastro do passeio: "Transfer do hotel opcional".
+- O passeio é um só, com duas linhas de valor em Valores: sem transfer e com transfer. A tela mostra a diferença entre elas e avisa se a com transfer estiver mais barata.
+- Na reserva, a pessoa escolhe entre "Com transfer" e "Sem transfer", cada um com o valor e o sinal dele. A escolha aparece no roteiro e na mensagem.
+- Crocs, banho de lama e almoço deixaram de ser adicionais em 25/11/2026.
 
 **Pacotes**
-- São os 3 do site (245, 285 e 360 por adulto). A pessoa escolhe uma data por passeio, todas em dias diferentes e até 19/12/2026.
+- São os 3 do site (245, 285 e 360 por adulto). A pessoa escolhe uma data por passeio, todas em dias diferentes.
+- Valor de criança, sinais e valor passado do pacote ficam em Valores. Começaram como a soma dos passeios separados.
 
 **Reservar agora e roteiro**
 - "Reservar agora" manda só aquele passeio direto para o WhatsApp.
@@ -79,16 +81,16 @@ Versão 1, 25/11/2026. Protótipo sem backend: o roteiro fica guardado no navega
 ## O que as clientes precisam confirmar
 
 1. **Horário limite da véspera:** até que horas dá para reservar o passeio do dia seguinte?
-2. **Tabela de alta temporada:** os preços valem até 19/12. A maioria das reservas de agora é para depois disso.
+2. **Alta temporada:** cadastrei de 20/12/2026 a 28/02/2027. **O fim é palpite meu.** Os valores de alta estão vazios: até serem preenchidos em Valores, essas datas aparecem como "valor a confirmar".
 3. **Recife de Fora:**
    - Preço: o cabeçalho diz "de R$ 180 por R$ 145" e o texto diz R$ 170 com transfer.
    - Sinal: o site diz R$ 35 sem transfer e R$ 30 com. Usei R$ 30 nos dois.
 4. **Arraial By Night:** o cabeçalho diz "Por R$ 90" e o texto diz "de R$ 110 por R$ 90".
 5. **Quadriciclo, idade para pilotar:** 18 anos na Rota da Aldeia, 16 com autorização na Rota do Açaí. É isso mesmo?
-6. **Jet ski:** tem sinal? Funciona todo dia? Tem transfer?
+6. **Jet ski:** tem sinal (confirmado em 25/11), mas falta o valor: preencher as colunas de sinal em Valores. Funciona todo dia? Tem transfer?
 7. **Barco Pirata:** o site não diz os dias de saída. Usei todos os dias.
 8. **Jaqueira:** criança de 0 a 4 anos paga? O mínimo de 2 pessoas conta as crianças?
-9. **Pacotes:** quanto paga a criança? Qual é o sinal? Usei a soma dos passeios separados nos dois casos. Vale depois de 19/12?
+9. **Pacotes:** quanto paga a criança? Qual é o sinal? Usei a soma dos passeios separados nos dois casos (agora editável em Valores).
 10. **Guia:** Praia do Espelho, quadriciclos, By Night e Jaqueira só citam transfer, sem guia. Tem guia?
 11. **Coroa Vermelha:** a parada é na praia de Coroa Vermelha ou do Mutá. Quem escolhe?
 12. **Categorias:** conferir em que categorias cada passeio entra.
@@ -110,6 +112,8 @@ Versão 1, 25/11/2026. Protótipo sem backend: o roteiro fica guardado no navega
 28. **Roteiro de 5 dias, Kiwify:** confirmar o link do checkout. Os botões antigos usavam `src=botao1`, `botaocompreco` e `botaobonus`; os novos usam `site-topo`, `site-preco` e `site-barra`.
 29. **Roteiro de 5 dias, depoimento:** a foto da gruta ao lado da frase da Luiza Alencar é dela? E pode usar o nome e a profissão?
 30. **Roteiro de 5 dias, nome:** no site o guia aparece como "Roteiro de 5 dias", e o nome "Roteiro: Esquinas de Porto" fica no mockup e no aviso legal. É assim que querem chamar?
+31. **Dias sem passeios:** cadastrei só o 31/12, o exemplo de vocês. Tem outros (25/12, 01/01)?
+32. **Recife de Fora sem transfer:** a opção diz "Direto ao embarque, no Centro". É lá mesmo o ponto de encontro?
 
 ## Admin (Sanity)
 

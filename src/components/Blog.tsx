@@ -72,7 +72,13 @@ function CardPasseioPost({ slug, lang }: { slug: string; lang: Idioma }) {
       <div className="min-w-0 flex-1">
         <p className="t-card">{t(p.nomeCurto, lang)}</p>
         <p className="t-meta mt-1 text-tinta-2">
-          {d("aPartirDe", lang)} <span className="numeros font-semibold text-tinta">{brl(preco.preco)}</span> {t(p.unidadePreco, lang)}
+          {preco.preco === null ? (
+            d("valorAConfirmar", lang)
+          ) : (
+            <>
+              {d("aPartirDe", lang)} <span className="numeros font-semibold text-tinta">{brl(preco.preco)}</span> {t(p.unidadePreco, lang)}
+            </>
+          )}
         </p>
       </div>
       <span className="t-rotulo-p hidden shrink-0 items-center gap-1.5 pr-2 font-semibold text-verde sm:inline-flex">

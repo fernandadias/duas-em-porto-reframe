@@ -46,81 +46,38 @@ const idCurto = (descricao: string) =>
     validation: (r) => r.required().regex(/^[a-z0-9-]+$/, { name: "minúsculas, números e hífen" }),
   });
 
+export const opcoesValorDaFaixa = [
+  { title: "Valor de adulto", value: "adulto" },
+  { title: "Valor de criança", value: "crianca" },
+  { title: "Não paga", value: "gratis" },
+  { title: "Valor próprio (uma linha só desta faixa em Valores, como cada opção do jet ski)", value: "proprio" },
+];
+
 export const faixa = defineType({
   name: "faixa",
-  title: "Faixa de preço",
+  title: "Faixa",
   type: "object",
   fields: [
     idCurto('Sem espaço nem acento: "adulto", "crianca", "maquina". Não mude depois de publicado.'),
     defineField({ name: "rotulo", title: "Nome", type: "textoI18n", validation: (r) => r.required() }),
     defineField({ name: "detalhe", title: "Linha de apoio", type: "textoI18n", description: '"6 anos ou mais", "2 a 5 anos", "até 2 adultos".' }),
-    defineField({ name: "preco", title: "Preço por unidade (R$)", type: "number", description: "0 = grátis.", validation: (r) => r.required().min(0) }),
-    defineField({ name: "precoDe", title: 'Preço "de", riscado (R$)', type: "number" }),
-    defineField({ name: "sinal", title: "Sinal por unidade (R$)", type: "number", description: "Vazio = o sinal é combinado no WhatsApp." }),
+    defineField({
+      name: "valor",
+      title: "Qual valor usa",
+      type: "string",
+      description: "Os valores ficam em Valores, no menu, separados entre normal e alta temporada.",
+      options: { list: opcoesValorDaFaixa, layout: "radio" },
+      initialValue: "adulto",
+      validation: (r) => r.required(),
+    }),
     defineField({ name: "pessoas", title: "Pessoas por unidade", type: "number", description: "A máquina do quadriciclo leva 2. Vazio = 1." }),
     defineField({ name: "padrao", title: "Quantidade já marcada ao abrir", type: "number" }),
     defineField({ name: "max", title: "Quantidade máxima", type: "number" }),
   ],
-  preview: { select: { title: "rotulo.pt", preco: "preco" }, prepare: ({ title, preco }) => ({ title, subtitle: `R$ ${preco ?? "?"}` }) },
-});
-
-export const adicional = defineType({
-  name: "adicional",
-  title: "Adicional",
-  type: "object",
-  fields: [
-    idCurto('Sem espaço nem acento: "transfer", "crocs". Não mude depois de publicado.'),
-    defineField({ name: "nome", title: "Nome", type: "textoI18n", validation: (r) => r.required() }),
-    defineField({ name: "descricao", title: "Descrição", type: "textoI18n" }),
-    defineField({
-      name: "cobranca",
-      title: "Cobrança",
-      type: "string",
-      options: {
-        list: [
-          { title: "Entra no total e no sinal", value: "reserva" },
-          { title: "Pago direto no local", value: "local" },
-        ],
-        layout: "radio",
-      },
-      validation: (r) => r.required(),
-    }),
-    defineField({
-      name: "modo",
-      title: "Quantidade",
-      type: "string",
-      options: {
-        list: [
-          { title: "Acompanha as pessoas do passeio", value: "pessoas" },
-          { title: "A pessoa escolhe quantos", value: "quantidade" },
-          { title: "Só marca que quer", value: "interesse" },
-        ],
-        layout: "radio",
-      },
-      validation: (r) => r.required(),
-    }),
-    defineField({ name: "preco", title: "Preço por unidade (R$)", type: "number", description: "Vazio = valor informado no local." }),
-    defineField({
-      name: "precoPorFaixa",
-      title: "Preço por faixa",
-      description: "Quando o preço muda com a idade. Use o identificador da faixa.",
-      type: "array",
-      of: [
-        defineArrayMember({
-          type: "object",
-          name: "precoFaixa",
-          fields: [
-            defineField({ name: "faixa", title: "Identificador da faixa", type: "string", validation: (r) => r.required() }),
-            defineField({ name: "preco", title: "Preço (R$)", type: "number", validation: (r) => r.required().min(0) }),
-          ],
-          preview: { select: { title: "faixa", subtitle: "preco" } },
-        }),
-      ],
-    }),
-    defineField({ name: "unidade", title: "Unidade do preço", type: "textoI18n", description: '"por pessoa", "o par".' }),
-    defineField({ name: "padrao", title: "Já vem marcado", type: "boolean", initialValue: false }),
-  ],
-  preview: { select: { title: "nome.pt", subtitle: "cobranca" } },
+  preview: {
+    select: { title: "rotulo.pt", valor: "valor" },
+    prepare: ({ title, valor }) => ({ title, subtitle: opcoesValorDaFaixa.find((o) => o.value === valor)?.title.split(" (")[0] ?? "Escolha qual valor usa" }),
+  },
 });
 
 export const turno = defineType({
@@ -144,7 +101,7 @@ export const passeio = defineType({
     { name: "geral", title: "Geral", default: true },
     { name: "agenda", title: "Dias e horários" },
     { name: "detalhes", title: "Detalhes" },
-    { name: "precos", title: "Preços" },
+    { name: "precos", title: "Quem vai" },
     { name: "fotos", title: "Fotos" },
   ],
   fields: [
@@ -188,6 +145,22 @@ export const passeio = defineType({
       validation: (r) => r.required(),
     }),
     defineField({ name: "embarqueTexto", title: "Texto do embarque", type: "textoI18n", group: "agenda", validation: (r) => r.required() }),
+    defineField({
+      name: "transferOpcional",
+      title: "Transfer do hotel opcional",
+      type: "boolean",
+      group: "agenda",
+      initialValue: false,
+      description: "Ligado: quem reserva escolhe com ou sem transfer, e este passeio ganha duas linhas em Valores (sem e com transfer).",
+    }),
+    defineField({
+      name: "semTransferTexto",
+      title: "Onde encontra quem vai sem transfer",
+      type: "textoI18n",
+      group: "agenda",
+      description: '"Direto ao embarque, no Centro". Aparece na opção sem transfer.',
+      hidden: ({ document }) => !document?.transferOpcional,
+    }),
     defineField({ name: "duracao", title: "Duração", type: "textoI18n", group: "agenda", description: '"Dia inteiro", "2h a 2h30".', validation: (r) => r.required() }),
     defineField({ name: "percurso", title: "Percurso", type: "textoI18n", group: "agenda" }),
     defineField({ name: "permanencia", title: "Permanência", type: "textoI18n", group: "agenda" }),
@@ -198,7 +171,15 @@ export const passeio = defineType({
     defineField({ name: "bomSaber", title: "Bom saber (regras e restrições)", type: "listaI18n", group: "detalhes" }),
     defineField({ name: "levar", title: "O que levar", type: "listaI18n", group: "detalhes" }),
 
-    defineField({ name: "faixas", title: "Faixas de preço", type: "array", group: "precos", of: [defineArrayMember({ type: "faixa" })], validation: (r) => r.required().min(1) }),
+    defineField({
+      name: "faixas",
+      title: "Faixas",
+      type: "array",
+      group: "precos",
+      description: "Quem pode ir e qual valor cada um usa. Os valores ficam em Valores, no menu.",
+      of: [defineArrayMember({ type: "faixa" })],
+      validation: (r) => r.required().min(1),
+    }),
     defineField({ name: "unidadePreco", title: 'Texto do "a partir de"', type: "textoI18n", group: "precos", description: '"por adulto", "por quadriciclo (2 adultos)".', validation: (r) => r.required() }),
     defineField({
       name: "regras",
@@ -222,7 +203,6 @@ export const passeio = defineType({
         defineField({ name: "exigeUma", title: "Exige pelo menos uma destas faixas", type: "array", of: [{ type: "string" }] }),
       ],
     }),
-    defineField({ name: "adicionais", title: "Adicionais", type: "array", group: "precos", of: [defineArrayMember({ type: "adicional" })] }),
 
     defineField({
       name: "fotos",

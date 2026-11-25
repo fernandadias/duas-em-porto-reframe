@@ -4,7 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Icone } from "@/components/Icone";
 import { PacoteReserva } from "@/components/PacoteReserva";
-import { diaMes, textoDias } from "@/lib/datas";
+import { AvisoAlta } from "@/components/reserva-partes";
+import { textoDias } from "@/lib/datas";
 import { d, ehIdioma, rota, t, tl } from "@/lib/i18n";
 import { getPacote, getPasseio } from "@/lib/preco";
 import { carregarCatalogo } from "@/sanity/conteudo";
@@ -42,10 +43,7 @@ export default async function PaginaPacote({ params }: PageProps<"/[lang]/pacote
           </h1>
           <p className="t-destaque mt-3 max-w-[60ch] text-tinta-2">{t(pc.resumo, lang)}</p>
           <p className="t-meta mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-tinta-2">
-            <span className="inline-flex items-center gap-2 rounded-full bg-ambar-claro px-3 py-1.5 font-semibold text-ambar-escuro">
-              <Icone nome="tag" className="text-xs" />
-              {d("validoAte", lang, { data: diaMes(pc.validoAte, lang) })}
-            </span>
+            <AvisoAlta lang={lang} forma="selo" />
             <span>{t(pc.apelido, lang)}</span>
           </p>
 

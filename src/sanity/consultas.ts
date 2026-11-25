@@ -4,25 +4,26 @@
 const IMG = `{"src": asset->url, "largura": asset->metadata.dimensions.width, "altura": asset->metadata.dimensions.height, "alt": coalesce(alt, "")}`;
 
 const PASSEIO = `{
-  "slug": slug.current, nome, nomeCurto, resumo, descricao, comQuem, estilo, ordem, destaque,
+  _id, "slug": slug.current, nome, nomeCurto, resumo, descricao, comQuem, estilo, ordem, destaque,
   dias, observacaoDias, periodo, turnos[]{id, rotulo, horario, periodo}, horario, horarioAConfirmar,
-  embarque, embarqueTexto, duracao, percurso, permanencia,
+  embarque, embarqueTexto, transferOpcional, semTransferTexto, duracao, percurso, permanencia,
   paradas, inclui, naoInclui, bomSaber, levar,
-  faixas[]{id, rotulo, detalhe, preco, precoDe, sinal, pessoas, padrao, max},
+  faixas[]{id, rotulo, detalhe, valor, pessoas, padrao, max},
   unidadePreco, regras{minPessoas, limite{faixa, porFaixa, razao}, exigeUma},
-  adicionais[]{id, nome, descricao, cobranca, modo, preco, precoPorFaixa[]{faixa, preco}, unidade, padrao},
   "fotos": fotos[].asset->url
 }`;
 
 export const CATALOGO = `{
   "passeios": *[_type == "passeio" && defined(slug.current)] | order(ordem asc) ${PASSEIO},
-  "pacotes": *[_type == "pacote" && defined(slug.current)] | order(precoAdulto asc) {
-    "slug": slug.current, nome, apelido, resumo, "passeios": passeios[]->slug.current,
-    precoAdulto, validoAte, inclui, "imagem": imagem.asset->url
+  "pacotes": *[_type == "pacote" && defined(slug.current)] {
+    _id, "slug": slug.current, nome, apelido, resumo, "passeios": passeios[]->slug.current,
+    inclui, "imagem": imagem.asset->url
   },
   "config": *[_id == "configuracao"][0]{
-    whatsapp, whatsappExibicao, tabelaValidaAte, limiteVespera, passeioNoDiaDaChegada, instagram, "cadastur": cadastur${IMG}
-  }
+    whatsapp, whatsappExibicao, limiteVespera, passeioNoDiaDaChegada, instagram, "cadastur": cadastur${IMG},
+    altaTemporada[]{inicio, fim}, diasBloqueados
+  },
+  "valores": *[_id == "valores"][0].linhas[]{chave, normal, alta}
 }`;
 
 export const POLITICAS = `*[_type == "politica"] | order(ordem asc){id, titulo, itens}`;

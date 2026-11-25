@@ -3,34 +3,29 @@ import type {
   BlocoPost,
   Catalogo,
   Lista,
+  Pacote,
   PassoComoFunciona,
   Passeio,
+  Precos,
   Post,
   ProdutoDigital,
   ProvaSocial,
   QuemSomos,
   SecaoPolitica,
+  TabelaValores,
   Trecho,
+  ValorDaFaixa,
 } from "@/content/tipos";
 import { registrarCatalogo } from "@/lib/catalogo";
 import * as Q from "./consultas";
 import { buscar } from "./live";
-
-/** Campos em que null tem significado e não pode virar "ausente". */
-const NULL_COM_SENTIDO = new Set(["sinal"]);
 
 /** O GROQ devolve null para campo vazio; o site espera o campo ausente. */
 function semNulos<T>(v: unknown): T {
   if (Array.isArray(v)) return v.filter((x) => x !== null).map((x) => semNulos(x)) as T;
   if (v && typeof v === "object") {
     const out: Record<string, unknown> = {};
-    for (const [k, x] of Object.entries(v)) {
-      if (x === null) {
-        if (NULL_COM_SENTIDO.has(k)) out[k] = null;
-        continue;
-      }
-      out[k] = semNulos(x);
-    }
+    for (const [k, x] of Object.entries(v)) if (x !== null) out[k] = semNulos(x);
     return out as T;
   }
   return v as T;
@@ -38,11 +33,32 @@ function semNulos<T>(v: unknown): T {
 
 const lista = (l?: Partial<Lista>): Lista => ({ pt: l?.pt ?? [], en: l?.en ?? [], es: l?.es ?? [] });
 
-type PasseioBruto = Omit<Passeio, "adicionais"> & {
-  adicionais?: (Omit<NonNullable<Passeio["adicionais"]>[number], "precoPorFaixa"> & { precoPorFaixa?: { faixa: string; preco: number }[] })[];
-};
+type ComId<T> = T & { _id: string };
+type LinhaValores = { chave: string; normal?: Precos; alta?: Precos };
 
-function passeio(p: PasseioBruto): Passeio {
+/**
+ * A tela de Valores guarda uma linha por passeio (ou por variação dele) com a
+ * chave "<id do documento>:<linha>". Aqui cada documento recebe as suas linhas.
+ */
+function valoresDe(id: string, linhas: LinhaValores[]): TabelaValores {
+  const tabela: TabelaValores = { normal: {}, alta: {} };
+  for (const l of linhas) {
+    if (!l.chave?.startsWith(`${id}:`)) continue;
+    const linha = l.chave.slice(id.length + 1);
+    tabela.normal[linha] = l.normal ?? {};
+    tabela.alta[linha] = l.alta ?? {};
+  }
+  return tabela;
+}
+
+/** Faixa sem "Qual valor usa" (rascunho antigo publicado): adivinha pelo identificador. */
+function valorPeloId(id: string): ValorDaFaixa {
+  if (id === "crianca" || id === "acompanhante") return "crianca";
+  if (id === "bebe" || id.startsWith("crianca-ate")) return "gratis";
+  return "adulto";
+}
+
+function passeio({ _id, ...p }: ComId<Omit<Passeio, "valores">>, linhas: LinhaValores[]): Passeio {
   return {
     ...p,
     descricao: lista(p.descricao),
@@ -54,22 +70,37 @@ function passeio(p: PasseioBruto): Passeio {
     comQuem: p.comQuem ?? [],
     estilo: p.estilo ?? [],
     dias: p.dias ?? [],
-    faixas: (p.faixas ?? []).map((f) => ({ ...f, sinal: f.sinal ?? null })),
+    faixas: (p.faixas ?? []).map((f) => ({ ...f, valor: f.valor ?? valorPeloId(f.id) })),
     fotos: p.fotos ?? [],
-    adicionais: p.adicionais?.map((a) => ({
-      ...a,
-      precoPorFaixa: a.precoPorFaixa ? Object.fromEntries(a.precoPorFaixa.map((x) => [x.faixa, x.preco])) : undefined,
-    })),
+    valores: valoresDe(_id, linhas),
   };
 }
 
 export async function obterCatalogo(): Promise<Catalogo> {
-  const bruto = semNulos<{ passeios: PasseioBruto[]; pacotes: Catalogo["pacotes"]; config: Catalogo["config"] }>(await buscar(Q.CATALOGO));
+  const bruto = semNulos<{
+    passeios: ComId<Omit<Passeio, "valores">>[];
+    pacotes: ComId<Omit<Pacote, "valores">>[];
+    config: Catalogo["config"];
+    valores?: LinhaValores[];
+  }>(await buscar(Q.CATALOGO));
   if (!bruto.config) throw new Error('Falta o documento "Configuração geral" no Sanity.');
+  const linhas = bruto.valores ?? [];
+  const pacotes: Pacote[] = bruto.pacotes.map(({ _id, ...p }) => {
+    const v = valoresDe(_id, linhas);
+    return { ...p, inclui: lista(p.inclui), passeios: p.passeios ?? [], valores: { normal: v.normal.padrao ?? {}, alta: v.alta.padrao ?? {} } };
+  });
+  // Pacotes do mais barato para o mais caro, pelo valor normal por adulto.
+  pacotes.sort((a, b) => (a.valores.normal.adulto ?? Infinity) - (b.valores.normal.adulto ?? Infinity));
   return {
-    passeios: bruto.passeios.map(passeio),
-    pacotes: bruto.pacotes.map((p) => ({ ...p, inclui: lista(p.inclui), passeios: p.passeios ?? [] })),
-    config: { ...bruto.config, instagram: bruto.config.instagram ?? null, passeioNoDiaDaChegada: bruto.config.passeioNoDiaDaChegada ?? false },
+    passeios: bruto.passeios.map((p) => passeio(p, linhas)),
+    pacotes,
+    config: {
+      ...bruto.config,
+      instagram: bruto.config.instagram ?? null,
+      passeioNoDiaDaChegada: bruto.config.passeioNoDiaDaChegada ?? false,
+      altaTemporada: (bruto.config.altaTemporada ?? []).filter((p) => p.inicio && p.fim),
+      diasBloqueados: bruto.config.diasBloqueados ?? [],
+    },
   };
 }
 

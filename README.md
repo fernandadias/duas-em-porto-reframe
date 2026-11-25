@@ -15,7 +15,9 @@ O `.env.local` (fora do git) tem o projeto do Sanity, a chave de escrita do scri
 ## Admin (Sanity)
 
 - **Onde editar:** `/studio`, com login do Sanity (Google, GitHub ou e-mail). Quem entra é convidado no painel do projeto em sanity.io/manage.
-- **O que se edita lá:** passeios, pacotes, políticas, configuração geral (WhatsApp, validade da tabela, horário da véspera, Cadastur), quem somos, prova social, como funcionam os passeios, blog e o guia de 5 dias.
+- **O que se edita lá:** passeios, pacotes, valores (normal e alta temporada), políticas, configuração geral (WhatsApp, alta temporada, dias sem passeios, horário da véspera, Cadastur), quem somos, prova social, como funcionam os passeios, blog e o guia de 5 dias.
+- **Valores:** documento único `valores`, com uma linha por passeio ou pacote. A chave da linha é `<id do documento>:<linha>`, e a linha é `padrao`, `sem`/`com` (transfer opcional) ou o id da faixa com valor próprio (jet ski). A tabela do Studio é `src/sanity/TabelaValores.tsx`: ela monta as linhas a partir dos passeios e pacotes que existem, então passeio novo aparece sozinho. As faixas do passeio dizem qual coluna usam (`valor`: adulto, criança, grátis ou próprio).
+- **Migração de 25/11/2026** (`scripts/migrar-valores.ts`): a fase 1 acrescentou os valores, o transfer e a alta temporada sem apagar os campos antigos, para o site no ar não quebrar. Depois do deploy, rodar `npx tsx scripts/migrar-valores.ts --limpar` para apagar o preço das faixas, os adicionais, o preço e a validade dos pacotes e a "tabela vale até".
 - **O que fica no código:** os textos curtos da interface (`src/lib/i18n.ts`) e as categorias dos filtros (`src/content/categorias.ts`), que estão ligadas à lógica dos filtros.
 - **Quando o site atualiza:** na publicação. O Sanity chama `/api/revalidar` (webhook assinado com `SANITY_REVALIDATE_SECRET`), o cache vence na hora e a visita seguinte já vê a versão nova. Quem está com o site aberto também recebe pelo `<SanityLive />`.
 - **Schemas:** `src/sanity/schemas/`. A configuração do Studio está em `sanity.config.ts`.
@@ -29,8 +31,9 @@ O `.env.local` (fora do git) tem o projeto do Sanity, a chave de escrita do scri
 | Campos do admin | `src/sanity/schemas/` |
 | Categorias dos filtros | `src/content/categorias.ts` |
 | Textos da interface (pt, en, es) | `src/lib/i18n.ts` |
-| Regras de data | `src/lib/datas.ts` |
+| Regras de data, alta temporada e dias sem passeios | `src/lib/datas.ts` |
 | Preço, sinal e validação | `src/lib/preco.ts` |
+| Tela de Valores do Studio | `src/sanity/TabelaValores.tsx` |
 | Mensagem do WhatsApp e choque de horário | `src/lib/whatsapp.ts` |
 
 As regras e as dúvidas para as clientes estão em [REGRAS.md](REGRAS.md).

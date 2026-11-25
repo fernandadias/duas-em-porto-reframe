@@ -3,6 +3,9 @@ import { defineArrayMember, defineField, defineType } from "sanity";
 // Pacotes, políticas e os documentos únicos (configuração, quem somos, prova
 // social, como funcionam).
 
+/** "2026-12-20" vira "20/12/2026" na lista do Studio. */
+const dataBR = (iso?: string) => (iso ? iso.split("-").reverse().join("/") : "?");
+
 const slug = (source: string) =>
   defineField({
     name: "slug",
@@ -17,6 +20,7 @@ export const pacote = defineType({
   name: "pacote",
   title: "Pacote",
   type: "document",
+  description: "Os valores do pacote ficam em Valores, no menu.",
   fields: [
     defineField({ name: "nome", title: "Nome de campanha", type: "textoI18n", validation: (r) => r.required() }),
     slug("nome.pt"),
@@ -29,8 +33,6 @@ export const pacote = defineType({
       of: [defineArrayMember({ type: "reference", to: [{ type: "passeio" }] })],
       validation: (r) => r.required().min(2),
     }),
-    defineField({ name: "precoAdulto", title: "Preço por adulto (R$)", type: "number", validation: (r) => r.required().min(0) }),
-    defineField({ name: "validoAte", title: "Último dia para um passeio do pacote", type: "date", validation: (r) => r.required() }),
     defineField({ name: "inclui", title: "Inclui", type: "listaI18n" }),
     defineField({ name: "imagem", title: "Imagem", type: "imagemComAlt", validation: (r) => r.required() }),
   ],
@@ -64,7 +66,45 @@ export const configuracao = defineType({
   fields: [
     defineField({ name: "whatsapp", title: "WhatsApp que recebe o roteiro", type: "string", description: "Só números, com 55 e o DDD: 5573991917230.", validation: (r) => r.required().regex(/^\d{12,13}$/, { name: "só números" }) }),
     defineField({ name: "whatsappExibicao", title: "WhatsApp como aparece no site", type: "string", description: "(73) 99191-7230", validation: (r) => r.required() }),
-    defineField({ name: "tabelaValidaAte", title: "A tabela de preços vale até", type: "date", description: 'Passeio marcado depois desta data aparece como "valor a confirmar".', validation: (r) => r.required() }),
+    defineField({
+      name: "altaTemporada",
+      title: "Alta temporada",
+      type: "array",
+      description:
+        'Nestes períodos valem os valores de alta temporada (em Valores). O site avisa quando a alta começa. Data sem valor de alta cadastrado aparece como "valor a confirmar".',
+      of: [
+        defineArrayMember({
+          type: "object",
+          name: "periodoAlta",
+          title: "Período",
+          fields: [
+            defineField({ name: "inicio", title: "Início", type: "date", options: { dateFormat: "DD/MM/YYYY" }, validation: (r) => r.required() }),
+            defineField({
+              name: "fim",
+              title: "Fim (este dia ainda é alta)",
+              type: "date",
+              options: { dateFormat: "DD/MM/YYYY" },
+              validation: (r) =>
+                r.required().custom((fim, ctx) => {
+                  const inicio = (ctx.parent as { inicio?: string } | undefined)?.inicio;
+                  return !fim || !inicio || fim >= inicio ? true : "O fim vem depois do início.";
+                }),
+            }),
+          ],
+          preview: {
+            select: { inicio: "inicio", fim: "fim" },
+            prepare: ({ inicio, fim }) => ({ title: `${dataBR(inicio)} a ${dataBR(fim)}` }),
+          },
+        }),
+      ],
+    }),
+    defineField({
+      name: "diasBloqueados",
+      title: "Dias sem passeios",
+      type: "array",
+      description: "Ninguém consegue marcar passeio nestes dias, como 31/12. Eles aparecem riscados no calendário.",
+      of: [defineArrayMember({ type: "date", options: { dateFormat: "DD/MM/YYYY" } })],
+    }),
     defineField({ name: "limiteVespera", title: "Reserva para o dia seguinte até", type: "string", description: "Horário no formato 20:00.", validation: (r) => r.required().regex(/^\d{2}:\d{2}$/, { name: "HH:MM" }) }),
     defineField({ name: "passeioNoDiaDaChegada", title: "Aceitar passeio no dia da chegada", type: "boolean", initialValue: false }),
     defineField({ name: "instagram", title: "Instagram (link)", type: "url" }),

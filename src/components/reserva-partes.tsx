@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { Faixa } from "@/content/tipos";
-import { dataCurta, diaMes, hojeISO, type ISO } from "@/lib/datas";
+import type { FaixaComPreco } from "@/content/tipos";
+import { dataCurta, diaMes, hojeISO, proximaAlta } from "@/lib/datas";
 import { d, rota, t, type Idioma } from "@/lib/i18n";
-import { brl, type Calculo } from "@/lib/preco";
+import { brl, riscado, type Calculo } from "@/lib/preco";
 import { roteiro, useCarregado, useRoteiro } from "@/lib/roteiro";
 import { Icone } from "./Icone";
 import { Aviso, CampoData, Contador, botao } from "./ui";
@@ -136,15 +136,18 @@ export function BlocoChegada({ lang, erro, rotuloVisivel = true, n }: { lang: Id
   );
 }
 
-export function LinhaFaixa({ f, valor, aoMudar, lang, max }: { f: Faixa; valor: number; aoMudar: (n: number) => void; lang: Idioma; max?: number }) {
+export function LinhaFaixa({ f, valor, aoMudar, lang, max }: { f: FaixaComPreco; valor: number; aoMudar: (n: number) => void; lang: Idioma; max?: number }) {
+  const de = riscado(f);
   return (
     <div className="flex items-center justify-between gap-3 py-1.5 first:pt-0 last:pb-0">
       <div className="min-w-0">
         <p className="t-rotulo">{t(f.rotulo, lang)}</p>
         <p className="t-meta mt-0.5 text-tinta-2">
           {f.detalhe && <span>{t(f.detalhe, lang)} · </span>}
-          <span className="numeros whitespace-nowrap font-semibold text-tinta">{f.preco === 0 ? d("gratis", lang) : brl(f.preco)}</span>
-          {f.precoDe && <span className="numeros ml-1 whitespace-nowrap text-tinta-2 line-through">{brl(f.precoDe)}</span>}
+          <span className="numeros whitespace-nowrap font-semibold text-tinta">
+            {f.preco === null ? d("valorAConfirmar", lang).toLowerCase() : f.preco === 0 ? d("gratis", lang) : brl(f.preco)}
+          </span>
+          {de && <span className="numeros ml-1 whitespace-nowrap text-tinta-2 line-through">{brl(de)}</span>}
         </p>
       </div>
       <Contador valor={valor} aoMudar={aoMudar} max={f.max ?? max ?? 20} rotulo={t(f.rotulo, lang)} />
@@ -152,13 +155,13 @@ export function LinhaFaixa({ f, valor, aoMudar, lang, max }: { f: Faixa; valor: 
   );
 }
 
-export function Resumo({ c, lang, validade }: { c: Calculo; lang: Idioma; validade: ISO }) {
+export function Resumo({ c, lang }: { c: Calculo; lang: Idioma }) {
   const temAlgo = c.linhas.length > 0;
   if (!temAlgo) return null;
   return (
     <div className="t-apoio space-y-3">
       <ul className="space-y-1.5 text-tinta-2">
-        {[...c.linhas, ...c.adicionais].map((l) => (
+        {c.linhas.map((l) => (
           <li key={l.id} className="flex justify-between gap-3">
             <span>
               {l.qtd > 0 && <span className="numeros">{l.qtd} × </span>}
@@ -171,12 +174,15 @@ export function Resumo({ c, lang, validade }: { c: Calculo; lang: Idioma; valida
       {c.aConfirmar ? (
         <Aviso tom="atencao">
           <p className="font-semibold">{d("valorAConfirmar", lang)}</p>
-          <p className="mt-0.5">{d("foraDaTabela", lang, { data: diaMes(validade, lang) })}</p>
+          <p className="mt-0.5">{d("semValorTexto", lang)}</p>
         </Aviso>
       ) : (
         <div className="space-y-1.5 border-t border-linha pt-3">
-          <div className="flex items-baseline justify-between">
-            <span className="t-rotulo">{d("total", lang)}</span>
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="t-rotulo">
+              {d("total", lang)}
+              {c.alta && <span className="t-meta ml-2 font-semibold text-ambar-escuro">{d("valorDeAlta", lang)}</span>}
+            </span>
             <span className="t-preco-destaque">{brl(c.total)}</span>
           </div>
           <div className="flex justify-between text-tinta-2">
@@ -191,21 +197,35 @@ export function Resumo({ c, lang, validade }: { c: Calculo; lang: Idioma; valida
           )}
         </div>
       )}
-      {c.local.length > 0 && (
-        <div className="t-meta rounded-xl bg-areia px-3 py-2.5 text-tinta-2">
-          <p className="mb-1 font-semibold text-tinta">{d("noLocal", lang)}</p>
-          {c.local.map((l) => (
-            <p key={l.id} className="flex justify-between gap-3">
-              <span>
-                {l.qtd > 1 && <span className="numeros">{l.qtd} × </span>}
-                {l.rotulo}
-              </span>
-              <span className="numeros">{l.total ? brl(l.total) : d("valorNoLocal", lang)}</span>
-            </p>
-          ))}
-        </div>
-      )}
     </div>
+  );
+}
+
+/**
+ * Aviso de que os valores mudam na alta temporada, com as datas.
+ * Calculado no navegador: a página fica em cache e o "hoje" do servidor envelhece.
+ */
+export function AvisoAlta({ lang, forma = "linha", className = "" }: { lang: Idioma; forma?: "linha" | "selo"; className?: string }) {
+  const carregado = useCarregado();
+  if (!carregado) return null;
+  const p = proximaAlta();
+  if (!p) return null;
+  const texto =
+    p.inicio <= hojeISO()
+      ? d("altaEmCurso", lang, { fim: diaMes(p.fim, lang) })
+      : d("altaAviso", lang, { inicio: diaMes(p.inicio, lang), fim: diaMes(p.fim, lang) });
+  if (forma === "selo")
+    return (
+      <p className={`t-meta inline-flex items-center gap-2 rounded-full bg-ambar-claro px-3 py-1.5 font-semibold text-ambar-escuro ${className}`}>
+        <Icone nome="calendar-days" className="text-xs" />
+        {texto}
+      </p>
+    );
+  return (
+    <p className={`t-meta flex items-start gap-2 text-ambar-escuro ${className}`}>
+      <Icone nome="calendar-days" className="mt-0.5 shrink-0 text-xs" />
+      <span className="font-semibold">{texto}</span>
+    </p>
   );
 }
 

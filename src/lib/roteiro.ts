@@ -5,7 +5,7 @@
 // WhatsApp), então isto não muda.
 import { useSyncExternalStore } from "react";
 import type { ISO } from "./datas";
-import type { Item } from "./preco";
+import type { Item, ItemPasseio } from "./preco";
 
 export type Estado = {
   chegada: ISO | null;
@@ -20,11 +20,26 @@ const VAZIO: Estado = { chegada: null, partida: null, hotel: "", itens: [] };
 let cache: Estado | null = null;
 const ouvintes = new Set<() => void>();
 
+/**
+ * Roteiros salvos antes de 25/11/2026 guardavam o transfer do Recife de Fora como
+ * adicional. Agora é uma escolha do passeio: "com" quando estava marcado.
+ */
+function migrar(e: Estado): Estado {
+  return {
+    ...e,
+    itens: e.itens.map((i) => {
+      if (i.tipo !== "passeio" || !("adicionais" in i)) return i;
+      const { adicionais, ...resto } = i as ItemPasseio & { adicionais?: Record<string, number> };
+      return adicionais?.transfer && !resto.transfer ? { ...resto, transfer: "com" } : resto;
+    }),
+  };
+}
+
 function ler(): Estado {
   if (cache) return cache;
   try {
     const bruto = localStorage.getItem(CHAVE);
-    cache = bruto ? { ...VAZIO, ...JSON.parse(bruto) } : VAZIO;
+    cache = bruto ? migrar({ ...VAZIO, ...JSON.parse(bruto) }) : VAZIO;
   } catch {
     cache = VAZIO;
   }

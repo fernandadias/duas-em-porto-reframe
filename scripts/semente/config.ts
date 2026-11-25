@@ -6,10 +6,13 @@ export const config = {
   whatsappExibicao: "(73) 99191-7230",
 
   /**
-   * A tabela de preços atual vale para passeios até esta data (AAAA-MM-DD).
-   * Passeio marcado depois dela aparece com "valor a confirmar" e fica fora do total.
+   * Alta temporada: nestes períodos valem os valores de alta (tela de Valores).
+   * A CONFIRMAR com as clientes: o fim é palpite (a tabela antiga valia até 19/12).
    */
-  tabelaValidaAte: "2026-12-19",
+  altaTemporada: [{ inicio: "2026-12-20", fim: "2027-02-28" }],
+
+  /** Dias sem nenhum passeio. 31/12 foi o exemplo das clientes. */
+  diasBloqueados: ["2026-12-31"],
 
   /**
    * Até que horas dá para reservar o passeio do dia seguinte.

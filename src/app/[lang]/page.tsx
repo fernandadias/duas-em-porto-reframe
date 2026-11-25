@@ -8,32 +8,27 @@ import { BannerGuia } from "@/components/BannerGuia";
 import { Depoimentos } from "@/components/Depoimentos";
 import { SobreNos } from "@/components/SobreNos";
 import { Icone } from "@/components/Icone";
+import { AvisoAlta } from "@/components/reserva-partes";
 import { botao } from "@/components/estilos";
-import { diaMes } from "@/lib/datas";
 import { d, ehIdioma, rota, t, tl, type Idioma } from "@/lib/i18n";
-import { brl, faixasDoPacote, getPasseio } from "@/lib/preco";
+import { brl, getPasseio, precoPacote } from "@/lib/preco";
 import { linkWhatsPersonalizado } from "@/lib/whatsapp";
 import { carregarCatalogo, obterComoFunciona, obterPoliticas, obterProvaSocial } from "@/sanity/conteudo";
 
-function Titulo({ titulo, texto, selo }: { titulo: string; texto?: string; selo?: string }) {
+function Titulo({ titulo, texto, selo }: { titulo: string; texto?: string; selo?: React.ReactNode }) {
   return (
     <div className="max-w-2xl">
       <h2 className="t-titulo">{titulo}</h2>
       {texto && <p className="t-destaque mt-3 text-tinta-2">{texto}</p>}
-      {selo && (
-        <p className="t-meta mt-4 inline-flex items-center gap-2 rounded-full bg-ambar-claro px-3 py-1.5 font-semibold text-ambar-escuro">
-          <Icone nome="tag" className="text-xs" />
-          {selo}
-        </p>
-      )}
+      {selo}
     </div>
   );
 }
 
 function CardPacote({ pc, lang }: { pc: Pacote; lang: Idioma }) {
   const ps = pc.passeios.map((s) => getPasseio(s)!).filter(Boolean);
-  const adulto = faixasDoPacote(pc)[0];
-  const economia = (adulto.precoDe ?? 0) - pc.precoAdulto;
+  const preco = precoPacote(pc);
+  const economia = preco.preco !== null && preco.precoDe ? preco.precoDe - preco.preco : 0;
   return (
     <Link
       href={rota(lang, `/pacotes/${pc.slug}`)}
@@ -63,9 +58,13 @@ function CardPacote({ pc, lang }: { pc: Pacote; lang: Idioma }) {
                 {d("economia", lang, { v: brl(economia) })}
               </p>
             )}
-            <p className="t-preco">
-              {brl(pc.precoAdulto)} <span className="t-meta font-sans font-normal text-tinta-2">{d("porAdulto", lang)}</span>
-            </p>
+            {preco.preco === null ? (
+              <p className="t-rotulo">{d("valorAConfirmar", lang)}</p>
+            ) : (
+              <p className="t-preco">
+                {brl(preco.preco)} <span className="t-meta font-sans font-normal text-tinta-2">{d("porAdulto", lang)}</span>
+              </p>
+            )}
           </div>
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-verde-claro text-verde transition-colors group-hover:bg-verde group-hover:text-white">
             <Icone nome="arrow-right" className="text-sm" />
@@ -121,7 +120,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
       {/* Catálogo */}
       <section id="passeios" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-16 md:px-8 md:pt-20">
-        <Titulo titulo={d("catalogoTitulo", lang)} texto={d("catalogoTexto", lang)} />
+        <Titulo titulo={d("catalogoTitulo", lang)} texto={d("catalogoTexto", lang)} selo={<AvisoAlta lang={lang} forma="selo" className="mt-4" />} />
         <div className="mt-8">
           <Catalogo passeios={passeios} lang={lang} />
         </div>
@@ -132,7 +131,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <Titulo
           titulo={d("pacotesTitulo", lang)}
           texto={d("pacotesTexto", lang)}
-          selo={pacotes[0] && d("validoAte", lang, { data: diaMes(pacotes[0].validoAte, lang) })}
+          selo={<AvisoAlta lang={lang} forma="selo" className="mt-4" />}
         />
         <div className="mt-8 grid gap-5 md:grid-cols-3">
           {pacotes.map((pc) => (

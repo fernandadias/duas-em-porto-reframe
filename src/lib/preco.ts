@@ -1,7 +1,8 @@
 import { pacotes, passeios } from "./catalogo";
 
-export { passeios };import type { Faixa, Pacote, Passeio } from "@/content/tipos";
-import { dentroDaTabela, diaMes, motivoIndisponivel, type ISO } from "./datas";
+export { passeios };
+import type { FaixaComPreco, Pacote, Passeio, Precos, Temporada, Transfer } from "@/content/tipos";
+import { motivoIndisponivel, temporadaDe, type ISO } from "./datas";
 import { d, t, type Idioma } from "./i18n";
 
 export const getPasseio = (slug: string) => passeios().find((p) => p.slug === slug);
@@ -16,9 +17,9 @@ export type ItemPasseio = {
   passeio: string;
   data: ISO;
   turno?: string;
+  /** Só nos passeios com transfer opcional. */
+  transfer?: Transfer;
   qtd: Record<string, number>;
-  /** quantidade (crocs) ou 1/0 (transfer, almoço) */
-  adicionais: Record<string, number>;
 };
 
 export type ItemPacote = {
@@ -63,34 +64,67 @@ export function brl(v: number): string {
   return `R$ ${v.toLocaleString("pt-BR", { minimumFractionDigits: inteiro ? 0 : 2, maximumFractionDigits: 2 })}`;
 }
 
+/** Valor passado só aparece riscado quando é maior que o valor de agora. */
+export function riscado(f: { preco: number | null; precoDe?: number }): number | undefined {
+  return f.precoDe !== undefined && f.preco !== null && f.precoDe > f.preco ? f.precoDe : undefined;
+}
+
 // ---------------------------------------------------------------------------
-// Pacote: as faixas saem dos passeios que ele junta
+// Valores: saem da tela de Valores do Studio, por temporada
+
+/** Linha de valores do passeio: "padrao", ou "sem"/"com" quando o transfer é opcional. */
+function linhaDe(p: Passeio, transfer?: Transfer | null) {
+  return p.transferOpcional ? (transfer ?? "sem") : "padrao";
+}
+
+export function faixasNaTemporada(p: Passeio, temporada: Temporada, transfer?: Transfer | null): FaixaComPreco[] {
+  const tabela = p.valores[temporada] ?? {};
+  const linha: Precos = tabela[linhaDe(p, transfer)] ?? {};
+  return p.faixas.map((f): FaixaComPreco => {
+    if (f.valor === "gratis") return { ...f, preco: 0, sinal: 0 };
+    if (f.valor === "proprio") {
+      const l = tabela[f.id] ?? {};
+      return { ...f, preco: l.adulto ?? null, precoDe: l.valorPassado, sinal: l.sinalAdulto ?? null };
+    }
+    if (f.valor === "crianca") return { ...f, preco: linha.crianca ?? null, sinal: linha.sinalCrianca ?? null };
+    return { ...f, preco: linha.adulto ?? null, precoDe: linha.valorPassado, sinal: linha.sinalAdulto ?? null };
+  });
+}
+
+/** As faixas do passeio com o valor da data (normal ou alta) e do transfer escolhido. */
+export function faixasNoDia(p: Passeio, data?: ISO | null, transfer?: Transfer | null): FaixaComPreco[] {
+  return faixasNaTemporada(p, temporadaDe(data), transfer);
+}
+
+/** Pacote com várias datas: se uma delas cai na alta temporada, vale o valor de alta. */
+export function temporadaDoPacote(datas: Record<string, ISO>): Temporada {
+  return Object.values(datas).some((x) => temporadaDe(x) === "alta") ? "alta" : "normal";
+}
 
 /**
- * Adulto paga o preço do pacote. Criança paga a soma do preço de criança de cada
- * passeio, e o sinal é a soma dos sinais. A CONFIRMAR com as clientes: o material
- * delas só diz o valor por adulto.
+ * Faixas do pacote: adulto e criança têm o valor do pacote na tela de Valores; os
+ * nomes e as idades vêm do primeiro passeio, e quem não paga também.
  */
-export function faixasDoPacote(pacote: Pacote): Faixa[] {
-  const ps = pacote.passeios.map(getPasseio).filter(Boolean) as Passeio[];
-  const soma = (id: string, campo: "preco" | "sinal") =>
-    ps.reduce((s, p) => s + (p.faixas.find((f) => f.id === id)?.[campo] ?? 0), 0);
-  const crianca = ps[0]?.faixas.find((f) => f.id === "crianca");
-  const adulto = ps[0]?.faixas.find((f) => f.id === "adulto");
-  const bebe = ps[0]?.faixas.find((f) => f.id === "bebe");
-  const faixas: Faixa[] = [
+export function faixasDoPacote(pacote: Pacote, temporada: Temporada = "normal"): FaixaComPreco[] {
+  const base = getPasseio(pacote.passeios[0])?.faixas ?? [];
+  const l = pacote.valores[temporada] ?? {};
+  const adulto = base.find((f) => f.valor === "adulto");
+  const crianca = base.find((f) => f.valor === "crianca");
+  const gratis = base.find((f) => f.valor === "gratis");
+  const faixas: FaixaComPreco[] = [
     {
       id: "adulto",
       rotulo: adulto?.rotulo ?? { pt: "Adulto", en: "Adult", es: "Adulto" },
       detalhe: adulto?.detalhe,
-      preco: pacote.precoAdulto,
-      precoDe: soma("adulto", "preco"),
-      sinal: soma("adulto", "sinal"),
+      valor: "adulto",
+      preco: l.adulto ?? null,
+      precoDe: l.valorPassado,
+      sinal: l.sinalAdulto ?? null,
       padrao: 2,
     },
   ];
-  if (crianca) faixas.push({ ...crianca, preco: soma("crianca", "preco"), precoDe: undefined, sinal: soma("crianca", "sinal"), padrao: 0 });
-  if (bebe) faixas.push({ ...bebe, padrao: 0 });
+  if (crianca) faixas.push({ ...crianca, preco: l.crianca ?? null, sinal: l.sinalCrianca ?? null, padrao: 0 });
+  if (gratis) faixas.push({ ...gratis, preco: 0, sinal: 0, padrao: 0 });
   return faixas;
 }
 
@@ -98,110 +132,54 @@ export function faixasDoPacote(pacote: Pacote): Faixa[] {
 // Cálculo
 
 export type Linha = { id: string; rotulo: string; detalhe?: string; qtd: number; unit: number; total: number };
-export type LinhaLocal = { id: string; rotulo: string; qtd: number; total: number | null; unidade?: string };
 
 export type Calculo = {
   linhas: Linha[];
-  adicionais: Linha[];
-  local: LinhaLocal[];
   total: number;
-  /** null = sinal combinado no WhatsApp (jet ski) */
+  /** null = sinal combinado no WhatsApp */
   sinal: number | null;
   restante: number | null;
-  totalLocal: number;
   pessoas: number;
-  /** Data depois da tabela atual: valor não entra no total. */
+  /** Falta valor cadastrado para esta data: o item não entra no total. */
   aConfirmar: boolean;
+  /** A data cai na alta temporada. */
+  alta: boolean;
 };
 
-function pessoasDe(faixas: Faixa[], qtd: Record<string, number>): number {
+function pessoasDe(faixas: { id: string; pessoas?: number }[], qtd: Record<string, number>): number {
   return faixas.reduce((s, f) => s + (qtd[f.id] ?? 0) * (f.pessoas ?? 1), 0);
+}
+
+function calcular(faixas: FaixaComPreco[], qtd: Record<string, number>, alta: boolean, lang: Idioma): Calculo {
+  const linhas: Linha[] = [];
+  let total = 0;
+  let sinal: number | null = 0;
+  let aConfirmar = false;
+  for (const f of faixas) {
+    const q = qtd[f.id] ?? 0;
+    if (!q) continue;
+    const unit = f.preco ?? 0;
+    if (f.preco === null) aConfirmar = true;
+    linhas.push({ id: f.id, rotulo: t(f.rotulo, lang), detalhe: t(f.detalhe, lang), qtd: q, unit, total: q * unit });
+    total += q * unit;
+    if (f.sinal === null) sinal = null;
+    else if (sinal !== null) sinal += q * f.sinal;
+  }
+  return { linhas, total, sinal, restante: sinal === null ? null : total - sinal, pessoas: pessoasDe(faixas, qtd), aConfirmar, alta };
 }
 
 export function calcularPasseio(
   p: Passeio,
-  sel: { data?: ISO | null; qtd: Record<string, number>; adicionais: Record<string, number> },
+  sel: { data?: ISO | null; transfer?: Transfer | null; qtd: Record<string, number> },
   lang: Idioma,
 ): Calculo {
-  const linhas: Linha[] = [];
-  let total = 0;
-  let sinal: number | null = 0;
-  for (const f of p.faixas) {
-    const q = sel.qtd[f.id] ?? 0;
-    if (!q) continue;
-    linhas.push({ id: f.id, rotulo: t(f.rotulo, lang), detalhe: t(f.detalhe, lang), qtd: q, unit: f.preco, total: q * f.preco });
-    total += q * f.preco;
-    if (f.sinal === null) sinal = null;
-    else if (sinal !== null) sinal += q * f.sinal;
-  }
-  const pessoas = pessoasDe(p.faixas, sel.qtd);
-  const pessoasPagantes = p.faixas.filter((f) => f.id !== "bebe").reduce((s, f) => s + (sel.qtd[f.id] ?? 0) * (f.pessoas ?? 1), 0);
-
-  const adicionais: Linha[] = [];
-  const local: LinhaLocal[] = [];
-  let totalLocal = 0;
-  for (const a of p.adicionais ?? []) {
-    const v = sel.adicionais[a.id] ?? 0;
-    if (!v) continue;
-    let qtdA = 0;
-    let valor: number | null = null;
-    if (a.modo === "quantidade") {
-      qtdA = v;
-      valor = a.preco !== undefined ? a.preco * v : null;
-    } else if (a.modo === "pessoas") {
-      if (a.precoPorFaixa) {
-        qtdA = pessoas;
-        valor = Object.entries(a.precoPorFaixa).reduce((s, [fid, preco]) => s + (sel.qtd[fid] ?? 0) * preco, 0);
-      } else {
-        qtdA = pessoasPagantes;
-        valor = a.preco !== undefined ? a.preco * pessoasPagantes : null;
-      }
-    } else {
-      qtdA = 1;
-      valor = null;
-    }
-    if (a.cobranca === "reserva") {
-      adicionais.push({ id: a.id, rotulo: t(a.nome, lang), qtd: qtdA, unit: valor !== null && qtdA ? valor / qtdA : 0, total: valor ?? 0 });
-      total += valor ?? 0;
-    } else {
-      local.push({ id: a.id, rotulo: t(a.nome, lang), qtd: qtdA, total: valor, unidade: t(a.unidade, lang) });
-      totalLocal += valor ?? 0;
-    }
-  }
-
-  const aConfirmar = !!sel.data && !dentroDaTabela(sel.data);
-  return {
-    linhas,
-    adicionais,
-    local,
-    total,
-    sinal,
-    restante: sinal === null ? null : total - sinal,
-    totalLocal,
-    pessoas,
-    aConfirmar,
-  };
+  const temporada = temporadaDe(sel.data);
+  return calcular(faixasNaTemporada(p, temporada, sel.transfer), sel.qtd, temporada === "alta", lang);
 }
 
-export function calcularPacote(
-  pc: Pacote,
-  sel: { datas: Record<string, ISO>; qtd: Record<string, number> },
-  lang: Idioma,
-): Calculo {
-  const faixas = faixasDoPacote(pc);
-  const linhas: Linha[] = [];
-  let total = 0;
-  let sinal = 0;
-  for (const f of faixas) {
-    const q = sel.qtd[f.id] ?? 0;
-    if (!q) continue;
-    linhas.push({ id: f.id, rotulo: t(f.rotulo, lang), detalhe: t(f.detalhe, lang), qtd: q, unit: f.preco, total: q * f.preco });
-    total += q * f.preco;
-    sinal += q * (f.sinal ?? 0);
-  }
-  const datas = Object.values(sel.datas);
-  const aConfirmar = datas.some((dt) => dt > pc.validoAte);
-  return { linhas, adicionais: [], local: [], total, sinal, restante: total - sinal, totalLocal: 0, pessoas: pessoasDe(faixas, sel.qtd), aConfirmar };
+export function calcularPacote(pc: Pacote, sel: { datas: Record<string, ISO>; qtd: Record<string, number> }, lang: Idioma): Calculo {
+  const temporada = temporadaDoPacote(sel.datas);
+  return calcular(faixasDoPacote(pc, temporada), sel.qtd, temporada === "alta", lang);
 }
 
 export function calcularItem(item: Item, lang: Idioma): Calculo | null {
@@ -216,11 +194,11 @@ export function calcularItem(item: Item, lang: Idioma): Calculo | null {
 // ---------------------------------------------------------------------------
 // Validação
 
-export type Erro = { campo: "chegada" | "data" | "turno" | "pessoas"; msg: string };
+export type Erro = { campo: "chegada" | "data" | "turno" | "transfer" | "pessoas"; msg: string };
 
 export function validarPasseio(
   p: Passeio,
-  sel: { data?: ISO | null; turno?: string | null; qtd: Record<string, number> },
+  sel: { data?: ISO | null; turno?: string | null; transfer?: Transfer | null; qtd: Record<string, number> },
   ctx: { chegada: ISO | null; partida: ISO | null },
   lang: Idioma,
 ): Erro[] {
@@ -229,6 +207,7 @@ export function validarPasseio(
   if (!sel.data) erros.push({ campo: "data", msg: d("erroData", lang) });
   else if (motivoIndisponivel(p, sel.data, ctx.chegada, ctx.partida)) erros.push({ campo: "data", msg: d("erroDataInvalida", lang) });
   if (p.turnos?.length && !sel.turno) erros.push({ campo: "turno", msg: d("erroTurno", lang) });
+  if (p.transferOpcional && !sel.transfer) erros.push({ campo: "transfer", msg: d("erroTransfer", lang) });
 
   const r = p.regras ?? {};
   const pessoas = pessoasDe(p.faixas, sel.qtd);
@@ -274,7 +253,6 @@ export function validarPacote(
       return !p || motivoIndisponivel(p, sel.datas[s], ctx.chegada, ctx.partida);
     });
     if (invalida) erros.push({ campo: "data", msg: d("erroDataInvalida", lang) });
-    if (datas.some((x) => x > pc.validoAte)) erros.push({ campo: "data", msg: d("pacoteForaValidade", lang, { data: diaMes(pc.validoAte, lang) }) });
   }
   const adulto = { pt: "adulto", en: "adult", es: "adulto" }[lang];
   if (!(sel.qtd.adulto > 0)) erros.push({ campo: "pessoas", msg: d("erroExige", lang, { x: adulto }) });
@@ -284,12 +262,29 @@ export function validarPacote(
 // ---------------------------------------------------------------------------
 // Preço "a partir de" para o card
 
-export function precoAPartir(p: Passeio): { preco: number; precoDe?: number } {
+/** O menor entre o valor normal e o de alta: "a partir de" vale para qualquer data. */
+function menor(opcoes: { preco: number | null; precoDe?: number }[]): { preco: number | null; precoDe?: number } {
+  const validas = opcoes.filter((o) => o.preco !== null).sort((a, b) => a.preco! - b.preco!);
+  const base = validas[0];
+  return base ? { preco: base.preco, precoDe: riscado(base) } : { preco: null };
+}
+
+export function precoAPartir(p: Passeio): { preco: number | null; precoDe?: number } {
   // Preço de quem "puxa" o passeio: adulto, ou a faixa que já vem marcada (mergulhador, quadriciclo, jet ski individual).
-  const pagas = p.faixas.filter((f) => f.preco > 0);
-  const base =
-    p.faixas.find((f) => f.id === "adulto") ??
-    p.faixas.find((f) => (f.padrao ?? 0) > 0 && f.preco > 0) ??
-    [...pagas].sort((a, b) => a.preco - b.preco)[0];
-  return { preco: base?.preco ?? 0, precoDe: base?.precoDe };
+  // Com transfer opcional, o "a partir de" é o sem transfer.
+  const daTemporada = (temporada: Temporada) => {
+    const faixas = faixasNaTemporada(p, temporada, "sem");
+    const pagas = faixas.filter((f) => f.valor !== "gratis");
+    return (
+      faixas.find((f) => f.id === "adulto") ??
+      faixas.find((f) => (f.padrao ?? 0) > 0 && f.valor !== "gratis") ??
+      [...pagas].sort((a, b) => (a.preco ?? Infinity) - (b.preco ?? Infinity))[0] ?? { preco: null }
+    );
+  };
+  return menor([daTemporada("normal"), daTemporada("alta")]);
+}
+
+export function precoPacote(pc: Pacote): { preco: number | null; precoDe?: number } {
+  const op = (l?: Precos) => ({ preco: l?.adulto ?? null, precoDe: l?.valorPassado });
+  return menor([op(pc.valores.normal), op(pc.valores.alta)]);
 }

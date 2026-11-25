@@ -1,4 +1,5 @@
-import type { Lista, Pacote, Texto } from "../../src/content/tipos";
+import type { Lista, Texto } from "../../src/content/tipos";
+import type { PacoteV1 as Pacote } from "./tipos-v1";
 
 // Pacotes promocionais das artes delas (válidos até 19/12/2026 ou enquanto durarem as vagas).
 // nome = nome de campanha ("De norte a sul"); apelido = linha de apoio ("3 passeios em 3 dias").

@@ -13,7 +13,8 @@ type Props = {
   aoEscolher: (iso: ISO) => void;
   /** Dias que não podem ser escolhidos. */
   bloqueado?: (iso: ISO) => boolean;
-  /** Dias que já têm passeio no roteiro. */
+  /** Dias sem nenhum passeio (31/12): além de bloqueados, aparecem riscados. */
+  riscado?: (iso: ISO) => boolean;
   /** Dias que já têm passeio no roteiro, com o estilo do passeio (cor do ponto). */
   marcados?: Map<ISO, Estilo>;
   chegada?: ISO | null;
@@ -24,7 +25,7 @@ type Props = {
   legenda?: React.ReactNode;
 };
 
-export function Calendario({ lang, valor, aoEscolher, bloqueado, marcados, chegada, inicio, min, legenda }: Props) {
+export function Calendario({ lang, valor, aoEscolher, bloqueado, riscado, marcados, chegada, inicio, min, legenda }: Props) {
   const base = valor ?? inicio ?? hojeISO();
   const [ano, setAno] = useState(() => Number(base.slice(0, 4)));
   const [mes, setMes] = useState(() => Number(base.slice(5, 7)) - 1);
@@ -84,6 +85,7 @@ export function Calendario({ lang, valor, aoEscolher, bloqueado, marcados, chega
         {dias.map((iso, i) => {
           if (!iso) return <span key={`v${i}`} />;
           const off = iso < hoje || (bloqueado?.(iso) ?? false);
+          const risco = iso >= hoje && iso !== valor && (riscado?.(iso) ?? false);
           const sel = iso === valor;
           const marc = marcados?.get(iso);
           const cheg = chegada === iso;
@@ -104,7 +106,7 @@ export function Calendario({ lang, valor, aoEscolher, bloqueado, marcados, chega
                       : "font-medium text-tinta hover:bg-verde-claro"
                 } ${iso === hoje && !sel ? "ring-1 ring-inset ring-linha-forte" : ""}`}
               >
-                <span className="numeros">{Number(iso.slice(8))}</span>
+                <span className={`numeros ${risco ? "line-through decoration-tinta-3/70" : ""}`}>{Number(iso.slice(8))}</span>
                 {marc && (
                   <span
                     className={`absolute bottom-[3px] h-1.5 w-1.5 rounded-full ring-1 ring-inset ${sel ? "bg-white ring-white" : `${corEstilo[marc].ponto} ring-tinta/25`}`}

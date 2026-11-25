@@ -3,13 +3,25 @@
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import type { Pacote } from "@/content/tipos";
-import { motivoIndisponivel, primeiraData, textoDias, type ISO } from "@/lib/datas";
+import { diaBloqueado, diaMes, motivoIndisponivel, primeiraData, proximosBloqueados, textoDias, type ISO } from "@/lib/datas";
 import { d, t, type Idioma } from "@/lib/i18n";
-import { brl, calcularPacote, diasOcupados, estiloDe, faixasDoPacote, getPasseio, validarPacote, type ItemPacote } from "@/lib/preco";
+import {
+  brl,
+  calcularPacote,
+  diasOcupados,
+  estiloDe,
+  faixasDoPacote,
+  faixasNoDia,
+  getPasseio,
+  precoPacote,
+  temporadaDoPacote,
+  validarPacote,
+  type ItemPacote,
+} from "@/lib/preco";
 import { novoId, roteiro, useCarregado, useRoteiro } from "@/lib/roteiro";
 import { linkWhats, montarMensagem } from "@/lib/whatsapp";
 import { Icone } from "./Icone";
-import { BarraCelular, BlocoChegada, Erros, EsperaPilula, LinhaFaixa, ModalAdicionado, Passo, Resumo } from "./reserva-partes";
+import { AvisoAlta, BarraCelular, BlocoChegada, Erros, EsperaPilula, LinhaFaixa, ModalAdicionado, Passo, Resumo } from "./reserva-partes";
 import { AreaRolavel, CampoData, botao } from "./ui";
 
 /** Botões do painel: 48 px de altura; se o texto não couber numa linha, o botão cresce em vez de espremer. */
@@ -19,12 +31,17 @@ export function PacoteReserva({ pc, lang }: { pc: Pacote; lang: Idioma }) {
   const estado = useRoteiro();
   const carregado = useCarregado();
   const { chegada, partida } = estado;
-  const faixas = useMemo(() => faixasDoPacote(pc), [pc]);
   const passeios = pc.passeios.map((s) => getPasseio(s)!).filter(Boolean);
 
   const [editandoId, setEditandoId] = useState<string | null>(null);
   const [datas, setDatas] = useState<Record<string, ISO>>({});
-  const [qtd, setQtd] = useState<Record<string, number>>(() => Object.fromEntries(faixas.map((f) => [f.id, f.padrao ?? 0])));
+  const [qtd, setQtd] = useState<Record<string, number>>(() => Object.fromEntries(faixasDoPacote(pc).map((f) => [f.id, f.padrao ?? 0])));
+  // Os valores do pacote seguem a temporada das datas escolhidas.
+  const temporada = temporadaDoPacote(datas);
+  const faixas = useMemo(() => faixasDoPacote(pc, temporada), [pc, temporada]);
+  const preco = precoPacote(pc);
+  // "Hoje" só no navegador: no servidor a página é gerada antes e fica em cache.
+  const bloqueados = carregado ? proximosBloqueados() : [];
   const [tentou, setTentou] = useState(false);
   const [adicionado, setAdicionado] = useState(false);
 
@@ -46,8 +63,19 @@ export function PacoteReserva({ pc, lang }: { pc: Pacote; lang: Idioma }) {
   const calc = calcularPacote(pc, { datas, qtd }, lang);
   const errosTodos = validarPacote(pc, { datas, qtd }, { chegada: carregado ? chegada : null, partida }, lang);
   const erros = tentou ? errosTodos : [];
-  const separado = passeios.reduce((s, p) => {
-    return s + p.faixas.reduce((x, f) => x + (qtd[f.id] ?? 0) * f.preco, 0);
+  // Quanto sairia comprando cada passeio separado, nas mesmas datas. null = falta valor de algum.
+  const separado = passeios.reduce<number | null>((s, p) => {
+    if (s === null) return null;
+    const fx = faixasNoDia(p, datas[p.slug]);
+    let soma = 0;
+    for (const f of faixas) {
+      const q = qtd[f.id] ?? 0;
+      if (!q || f.valor === "gratis") continue;
+      const igual = fx.find((x) => x.valor === f.valor);
+      if (!igual || igual.preco === null) return null;
+      soma += q * igual.preco;
+    }
+    return s + soma;
   }, 0);
 
   const item = (): ItemPacote => ({
@@ -82,9 +110,16 @@ export function PacoteReserva({ pc, lang }: { pc: Pacote; lang: Idioma }) {
       <div id="reserva" className="flex scroll-mt-24 flex-col overflow-hidden rounded-[var(--radius-card)] border border-linha bg-papel lg:min-h-0">
         <AreaRolavel className="lg:min-h-0 lg:flex-auto lg:overflow-y-auto">
           <div className="px-5 pb-3 pt-4">
-            <p className="t-preco-destaque">
-              {brl(pc.precoAdulto)} <span className="t-apoio font-sans font-normal text-tinta-2">{d("porAdulto", lang)}</span>
-            </p>
+            {preco.preco === null ? (
+              <p className="t-preco">{d("valorAConfirmar", lang)}</p>
+            ) : (
+              <p className="t-preco-destaque">
+                {brl(preco.preco)} <span className="t-apoio font-sans font-normal text-tinta-2">{d("porAdulto", lang)}</span>
+              </p>
+            )}
+            <div className="mt-1.5">
+              <AvisoAlta lang={lang} />
+            </div>
             <p className="t-meta mt-1 text-tinta-2">{d("escolhaDatasPacote", lang)}</p>
           </div>
 
@@ -96,7 +131,7 @@ export function PacoteReserva({ pc, lang }: { pc: Pacote; lang: Idioma }) {
               {passeios.map((p, i) => {
                 const outras = new Set(Object.entries(datas).filter(([s]) => s !== p.slug).map(([, v]) => v));
                 const sel = datas[p.slug];
-                const invalida = !!sel && (motivoIndisponivel(p, sel, chegada, partida) !== null || sel > pc.validoAte || outras.has(sel));
+                const invalida = !!sel && (motivoIndisponivel(p, sel, chegada, partida) !== null || outras.has(sel));
                 return (
                   <li
                     key={p.slug}
@@ -123,7 +158,8 @@ export function PacoteReserva({ pc, lang }: { pc: Pacote; lang: Idioma }) {
                           erro={tentou && (!sel || invalida) ? d("erroDataInvalida", lang) : undefined}
                           valor={datas[p.slug] ?? null}
                           aoEscolher={(iso) => setDatas((x) => ({ ...x, [p.slug]: iso }))}
-                          bloqueado={(iso) => motivoIndisponivel(p, iso, chegada, partida) !== null || iso > pc.validoAte || outras.has(iso)}
+                          bloqueado={(iso) => motivoIndisponivel(p, iso, chegada, partida) !== null || outras.has(iso)}
+                          riscado={diaBloqueado}
                           marcados={
                             new Map([
                               ...marcados,
@@ -135,9 +171,17 @@ export function PacoteReserva({ pc, lang }: { pc: Pacote; lang: Idioma }) {
                           chegada={chegada}
                           inicio={datas[p.slug] ?? primeiraData(chegada)}
                           legenda={
-                            <p>
-                              <span className="font-semibold text-tinta">{d("saiEm", lang)}:</span> {textoDias(p.dias, lang).toLowerCase()}
-                            </p>
+                            <div className="space-y-1">
+                              <p>
+                                <span className="font-semibold text-tinta">{d("saiEm", lang)}:</span> {textoDias(p.dias, lang).toLowerCase()}
+                              </p>
+                              {bloqueados.length > 0 && (
+                                <p className="flex items-center gap-1.5">
+                                  <span className="numeros text-[0.7rem] leading-none text-tinta-3 line-through">{Number(bloqueados[0].slice(8))}</span>
+                                  {d("semPasseiosEm", lang, { datas: bloqueados.slice(0, 4).map((x) => diaMes(x, lang)).join(", ") })}
+                                </p>
+                              )}
+                            </div>
                           }
                         />
                       ) : (
@@ -161,7 +205,7 @@ export function PacoteReserva({ pc, lang }: { pc: Pacote; lang: Idioma }) {
         </AreaRolavel>
 
         <div className="shrink-0 space-y-3 border-t border-linha bg-areia/50 px-5 py-4">
-          {calc.linhas.length > 0 && separado > calc.total && (
+          {calc.linhas.length > 0 && !calc.aConfirmar && separado !== null && separado > calc.total && (
             <div className="t-apoio flex items-center justify-between rounded-xl bg-ambar-claro px-3.5 py-2.5 text-ambar-escuro">
               <span>
                 {d("separado", lang)}: <span className="numeros line-through">{brl(separado)}</span>
@@ -169,7 +213,7 @@ export function PacoteReserva({ pc, lang }: { pc: Pacote; lang: Idioma }) {
               <span className="font-semibold">{d("economia", lang, { v: brl(separado - calc.total) }).replace(/ por adulto| per adult/, "")}</span>
             </div>
           )}
-          <Resumo c={calc} lang={lang} validade={pc.validoAte} />
+          <Resumo c={calc} lang={lang} />
           <Erros erros={erros.map((e) => e.msg)} />
           <div className="grid gap-2">
             <button type="button" onClick={salvar} className={`${botao.primario} ${tamanhoBotao}`}>
@@ -192,7 +236,13 @@ export function PacoteReserva({ pc, lang }: { pc: Pacote; lang: Idioma }) {
         </div>
       </div>
 
-      <BarraCelular alvo="reserva" lang={lang} rotuloPreco={d("pacote", lang)} preco={brl(pc.precoAdulto)} unidade={d("porAdulto", lang)} />
+      <BarraCelular
+        alvo="reserva"
+        lang={lang}
+        rotuloPreco={d("pacote", lang)}
+        preco={preco.preco === null ? d("valorAConfirmar", lang) : brl(preco.preco)}
+        unidade={preco.preco === null ? "" : d("porAdulto", lang)}
+      />
 
       {adicionado && (
         <ModalAdicionado

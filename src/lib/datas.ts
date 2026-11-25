@@ -1,6 +1,6 @@
 // Datas sempre como texto "AAAA-MM-DD" (sem fuso). Só vira Date para calcular.
 import { config } from "./catalogo";
-import type { Passeio } from "@/content/tipos";
+import type { Passeio, Temporada } from "@/content/tipos";
 import { locais, type Idioma } from "./i18n";
 
 export type ISO = string;
@@ -109,7 +109,17 @@ export function ultimaData(partida: ISO | null): ISO | null {
   return partida ? somarDias(partida, -1) : null;
 }
 
-export type MotivoIndisponivel = "dia-da-semana" | "antes" | "depois" | null;
+export type MotivoIndisponivel = "dia-da-semana" | "antes" | "depois" | "bloqueado" | null;
+
+/** Dia sem nenhum passeio (Configuração geral > Dias sem passeios). */
+export function diaBloqueado(iso: ISO): boolean {
+  return config.diasBloqueados.includes(iso);
+}
+
+/** Dias sem passeio daqui para a frente, em ordem, para a legenda do calendário. */
+export function proximosBloqueados(hoje = hojeISO()): ISO[] {
+  return config.diasBloqueados.filter((x) => x >= hoje).sort();
+}
 
 export function motivoIndisponivel(
   passeio: Pick<Passeio, "dias">,
@@ -121,6 +131,7 @@ export function motivoIndisponivel(
   if (iso < primeiraData(chegada, agora)) return "antes";
   const ultima = ultimaData(partida);
   if (ultima && iso > ultima) return "depois";
+  if (diaBloqueado(iso)) return "bloqueado";
   if (!passeio.dias.includes(diaDaSemana(iso))) return "dia-da-semana";
   return null;
 }
@@ -144,6 +155,19 @@ export function proximaSaida(passeio: Pick<Passeio, "dias">, chegada: ISO | null
   return null;
 }
 
-export function dentroDaTabela(iso: ISO): boolean {
-  return iso <= config.tabelaValidaAte;
+// ---------------------------------------------------------------------------
+// Alta temporada: os valores de alta valem pela data do passeio.
+
+export function periodoAlta(iso: ISO): { inicio: ISO; fim: ISO } | null {
+  return config.altaTemporada.find((p) => iso >= p.inicio && iso <= p.fim) ?? null;
+}
+
+/** Sem data escolhida, vale a temporada normal. */
+export function temporadaDe(iso?: ISO | null): Temporada {
+  return iso && periodoAlta(iso) ? "alta" : "normal";
+}
+
+/** A alta temporada em curso ou a próxima, para o aviso de que os valores mudam. */
+export function proximaAlta(hoje = hojeISO()): { inicio: ISO; fim: ISO } | null {
+  return [...config.altaTemporada].filter((p) => p.fim >= hoje).sort((a, b) => a.inicio.localeCompare(b.inicio))[0] ?? null;
 }

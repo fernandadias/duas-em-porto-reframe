@@ -20,6 +20,7 @@ import { politicas } from "./semente/politicas";
 import { roteiro5Dias } from "./semente/roteiro-5-dias";
 import { sobre } from "./semente/sobre";
 import type { BlocoPost, ImagemMedida, Lista, Texto, Trecho } from "../src/content/tipos";
+import { linhaDoPacote, linhasDoPasseio, SEM_TRANSFER_RECIFE, transferAntigo, valorDaFaixa, type LinhaNova } from "./valores-v1";
 
 if (!process.argv.includes("--sobrescrever")) {
   console.error("Este script substitui o conteúdo editado no Studio. Se é isso mesmo, rode com --sobrescrever.");
@@ -136,8 +137,11 @@ async function portableText(corpo: BlocoPost[]) {
 
 async function principal() {
   const docs: object[] = [];
+  const linhasDeValores: LinhaNova[] = [];
 
   for (const p of passeios) {
+    const transfer = transferAntigo(p.adicionais);
+    linhasDeValores.push(...linhasDoPasseio(`passeio-${p.slug}`, p.faixas, transfer));
     docs.push({
       _id: `passeio-${p.slug}`,
       _type: "passeio",
@@ -158,6 +162,8 @@ async function principal() {
       horarioAConfirmar: p.horarioAConfirmar ?? false,
       embarque: p.embarque,
       embarqueTexto: texto(p.embarqueTexto),
+      transferOpcional: !!transfer,
+      semTransferTexto: transfer ? texto(SEM_TRANSFER_RECIFE) : undefined,
       duracao: texto(p.duracao),
       percurso: texto(p.percurso),
       permanencia: texto(p.permanencia),
@@ -172,10 +178,7 @@ async function principal() {
           id: f.id,
           rotulo: texto(f.rotulo),
           detalhe: texto(f.detalhe),
-          preco: f.preco,
-          precoDe: f.precoDe,
-          // Vazio no Sanity = sinal combinado no WhatsApp.
-          sinal: f.sinal ?? undefined,
+          valor: valorDaFaixa(f),
           pessoas: f.pessoas,
           padrao: f.padrao,
           max: f.max,
@@ -183,25 +186,18 @@ async function principal() {
       ),
       unidadePreco: texto(p.unidadePreco),
       regras: p.regras,
-      adicionais: p.adicionais?.map((a) =>
-        comChave({
-          _type: "adicional",
-          id: a.id,
-          nome: texto(a.nome),
-          descricao: texto(a.descricao),
-          cobranca: a.cobranca,
-          modo: a.modo,
-          preco: a.preco,
-          precoPorFaixa: a.precoPorFaixa ? Object.entries(a.precoPorFaixa).map(([faixa, preco]) => comChave({ _type: "precoFaixa", faixa, preco })) : undefined,
-          unidade: texto(a.unidade),
-          padrao: a.padrao ?? false,
-        }),
-      ),
       fotos: await Promise.all(p.fotos.map(async (f) => comChave(await imagem(f)))),
     });
   }
 
   for (const pc of pacotes) {
+    linhasDeValores.push(
+      linhaDoPacote(
+        `pacote-${pc.slug}`,
+        pc.precoAdulto,
+        pc.passeios.map((s) => passeios.find((p) => p.slug === s)?.faixas ?? []),
+      ),
+    );
     docs.push({
       _id: `pacote-${pc.slug}`,
       _type: "pacote",
@@ -210,8 +206,6 @@ async function principal() {
       apelido: texto(pc.apelido),
       resumo: texto(pc.resumo),
       passeios: pc.passeios.map((s) => comChave(ref(`passeio-${s}`))),
-      precoAdulto: pc.precoAdulto,
-      validoAte: pc.validoAte,
       inclui: lista(pc.inclui),
       imagem: await imagem(pc.imagem),
     });
@@ -224,11 +218,23 @@ async function principal() {
     _type: "configuracao",
     whatsapp: config.whatsapp,
     whatsappExibicao: config.whatsappExibicao,
-    tabelaValidaAte: config.tabelaValidaAte,
+    altaTemporada: config.altaTemporada.map((p) => comChave({ _type: "periodoAlta", ...p })),
+    diasBloqueados: [...config.diasBloqueados],
     limiteVespera: config.limiteVespera,
     passeioNoDiaDaChegada: config.passeioNoDiaDaChegada,
     instagram: config.instagram ?? undefined,
     cadastur: await imagem(config.cadastur, "Certificado Cadastur de Guia de Turismo"),
+  });
+
+  docs.push({
+    _id: "valores",
+    _type: "valores",
+    linhas: linhasDeValores.map((l) => ({
+      _key: l.chave.replace(/[^A-Za-z0-9_-]/g, "_"),
+      _type: "linhaValores",
+      chave: l.chave,
+      normal: { _type: "precos", ...l.normal },
+    })),
   });
 
   docs.push({
@@ -311,7 +317,7 @@ async function principal() {
   const contagem = await cliente.fetch(`{
     "passeios": count(*[_type=="passeio"]), "pacotes": count(*[_type=="pacote"]), "politicas": count(*[_type=="politica"]),
     "posts": count(*[_type=="post"]), "produtos": count(*[_type=="produtoDigital"]),
-    "unicos": count(*[_id in ["configuracao","quemSomos","provaSocial","comoFunciona"]]), "imagens": count(*[_type=="sanity.imageAsset"])
+    "unicos": count(*[_id in ["valores","configuracao","quemSomos","provaSocial","comoFunciona"]]), "imagens": count(*[_type=="sanity.imageAsset"])
   }`);
   console.log("No Sanity agora:", contagem);
 }

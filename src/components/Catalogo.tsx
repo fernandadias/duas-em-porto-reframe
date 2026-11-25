@@ -74,9 +74,13 @@ export function CardPasseio({ p, lang }: { p: Passeio; lang: Idioma }) {
               {d("aPartirDe", lang)}
               {preco.precoDe && <span className="numeros ml-1.5 line-through">{brl(preco.precoDe)}</span>}
             </p>
-            <p className="t-preco">
-              {brl(preco.preco)} <span className="t-meta font-sans font-normal text-tinta-2">{t(p.unidadePreco, lang)}</span>
-            </p>
+            {preco.preco === null ? (
+              <p className="t-rotulo">{d("valorAConfirmar", lang)}</p>
+            ) : (
+              <p className="t-preco">
+                {brl(preco.preco)} <span className="t-meta font-sans font-normal text-tinta-2">{t(p.unidadePreco, lang)}</span>
+              </p>
+            )}
           </div>
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-verde-claro text-verde transition-colors group-hover:bg-verde group-hover:text-white">
             <Icone nome="arrow-right" className="text-sm" />

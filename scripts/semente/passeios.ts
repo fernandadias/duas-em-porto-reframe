@@ -1,4 +1,5 @@
-import type { Faixa, Lista, Passeio, Texto } from "../../src/content/tipos";
+import type { Lista, Texto } from "../../src/content/tipos";
+import type { FaixaV1 as Faixa, PasseioV1 as Passeio } from "./tipos-v1";
 
 // Conteúdo dos passeios, tirado do site atual (página de verão, válida até 19/12/2026).
 // Os helpers abaixo só encurtam a escrita; o formato final é o mesmo de um documento do Sanity.

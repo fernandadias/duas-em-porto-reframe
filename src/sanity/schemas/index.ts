@@ -1,8 +1,9 @@
 import { imagemComAlt, listaI18n, textoI18n, textoLongoI18n } from "./campos";
 import { comoFunciona, configuracao, pacote, politica, provaSocial, quemSomos } from "./outros";
-import { adicional, faixa, passeio, turno } from "./passeio";
+import { faixa, passeio, turno } from "./passeio";
 import { post } from "./post";
 import { produtoDigital } from "./produto";
+import { linhaValores, precos, valores } from "./valores";
 
 export const tiposDeSchema = [
   textoI18n,
@@ -10,10 +11,12 @@ export const tiposDeSchema = [
   listaI18n,
   imagemComAlt,
   faixa,
-  adicional,
   turno,
   passeio,
   pacote,
+  precos,
+  linhaValores,
+  valores,
   politica,
   configuracao,
   quemSomos,
@@ -25,6 +28,7 @@ export const tiposDeSchema = [
 
 /** Documentos que existem uma vez só, com id fixo. */
 export const unicos = [
+  { tipo: "valores", id: "valores", titulo: "Valores" },
   { tipo: "configuracao", id: "configuracao", titulo: "Configuração geral" },
   { tipo: "quemSomos", id: "quemSomos", titulo: "Quem somos" },
   { tipo: "provaSocial", id: "provaSocial", titulo: "Prova social" },

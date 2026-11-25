@@ -28,21 +28,23 @@ export type Periodo = "dia" | "meio" | "manha" | "tarde" | "noite" | "curto";
 export type Embarque = "hotel" | "centro" | "local";
 
 /**
- * Faixa de preço. Normalmente é uma faixa de idade (adulto, criança, bebê), mas
+ * Faixa de quem vai. Normalmente é uma faixa de idade (adulto, criança, bebê), mas
  * também cobre quem não é "pessoa" (a máquina do quadriciclo, o jet ski duplo) e
  * quem participa de outro jeito (acompanhante que não mergulha).
+ * O valor não mora aqui: fica na tela de Valores do Studio, por temporada.
  */
 export type Faixa = {
   id: string;
   rotulo: Texto;
   /** Linha de apoio: "6 anos ou mais", "2 a 5 anos", "até 2 adultos". */
   detalhe?: Texto;
-  /** Preço por unidade. 0 = grátis. */
-  preco: number;
-  /** Preço "de", que aparece riscado. */
-  precoDe?: number;
-  /** Sinal por unidade, pago via Pix para garantir a vaga. null = combinado no WhatsApp. */
-  sinal: number | null;
+  /**
+   * Que valor da tela de Valores a faixa usa:
+   * - "adulto" / "crianca": as colunas de adulto ou de criança da linha do passeio;
+   * - "gratis": não paga;
+   * - "proprio": uma linha só dela (cada opção do jet ski).
+   */
+  valor: ValorDaFaixa;
   /** Quantas pessoas uma unidade representa (máquina do quadri = 2). Padrão 1. */
   pessoas?: number;
   /** Quantidade que já vem marcada ao abrir o passeio. */
@@ -50,32 +52,37 @@ export type Faixa = {
   max?: number;
 };
 
-/**
- * Adicional do passeio. "reserva" entra no total e no sinal; "local" é pago
- * direto no lugar (aluguel de crocs, almoço) e aparece separado no resumo,
- * para a pessoa saber antes e para elas saberem o que a pessoa quer.
- */
-export type Adicional = {
-  id: string;
-  nome: Texto;
-  descricao?: Texto;
-  cobranca: "reserva" | "local";
-  /**
-   * Como a quantidade é definida:
-   * - "pessoas": acompanha as pessoas do passeio (transfer do Recife)
-   * - "quantidade": a pessoa escolhe quantos (pares de crocs)
-   * - "interesse": só marca que quer (almoço com preço no local)
-   */
-  modo: "pessoas" | "quantidade" | "interesse";
-  /** Preço por unidade. Sem preço = valor informado no local. */
-  preco?: number;
-  /** Preço por faixa, quando muda com a idade (modo "pessoas"). */
-  precoPorFaixa?: Record<string, number>;
-  /** Unidade do preço para exibir: "por pessoa", "o par". */
-  unidade?: Texto;
-  /** Já vem marcado. */
-  padrao?: boolean;
+export type ValorDaFaixa = "adulto" | "crianca" | "gratis" | "proprio";
+
+/** Faixa com o valor já resolvido para a data (temporada) e o transfer escolhido. */
+export type FaixaComPreco = Faixa & {
+  /** Preço por unidade. 0 = grátis. null = valor a confirmar (não está cadastrado). */
+  preco: number | null;
+  /** Valor passado, que aparece riscado. */
+  precoDe?: number;
+  /** Sinal por unidade, pago via Pix para garantir a vaga. null = combinado no WhatsApp. */
+  sinal: number | null;
 };
+
+export type Temporada = "normal" | "alta";
+
+/** Uma linha da tela de Valores. Campo vazio = valor a confirmar; sinal vazio = combinado no WhatsApp. */
+export type Precos = {
+  valorPassado?: number;
+  adulto?: number;
+  crianca?: number;
+  sinalAdulto?: number;
+  sinalCrianca?: number;
+};
+
+/**
+ * Valores do passeio por temporada. A chave é a linha:
+ * "padrao", ou "sem" e "com" (transfer opcional), ou o id da faixa com valor próprio.
+ */
+export type TabelaValores = Record<Temporada, Record<string, Precos>>;
+
+/** Com ou sem transfer do hotel, nos passeios em que ele é opcional. */
+export type Transfer = "com" | "sem";
 
 export type Turno = {
   id: string;
@@ -112,6 +119,10 @@ export type Passeio = {
   horarioAConfirmar?: boolean;
   embarque: Embarque;
   embarqueTexto: Texto;
+  /** A pessoa escolhe com ou sem transfer do hotel; cada um tem o seu valor. */
+  transferOpcional?: boolean;
+  /** Onde encontra quem vai sem transfer ("Direto ao embarque, no Centro"). */
+  semTransferTexto?: Texto;
   /** Duração para o card: "Dia inteiro", "2h a 2h30". */
   duracao: Texto;
   percurso?: Texto;
@@ -136,9 +147,10 @@ export type Passeio = {
     /** Exige pelo menos uma unidade destas faixas (adulto, máquina, jet ski). */
     exigeUma?: string[];
   };
-  adicionais?: Adicional[];
+  /** Vem da tela de Valores do Studio. */
+  valores: TabelaValores;
 
-  /** Caminhos em /public. A primeira é a capa. */
+  /** Endereços das fotos. A primeira é a capa. */
   fotos: string[];
 };
 
@@ -150,9 +162,8 @@ export type Pacote = {
   resumo: Texto;
   /** Slugs dos passeios, na ordem sugerida. */
   passeios: string[];
-  precoAdulto: number;
-  /** Último dia em que um passeio do pacote pode acontecer (AAAA-MM-DD). */
-  validoAte: string;
+  /** Vem da tela de Valores do Studio (uma linha por temporada). */
+  valores: Record<Temporada, Precos>;
   inclui: Lista;
   imagem: string;
 };
@@ -260,8 +271,10 @@ export type Configuracao = {
   /** Número que recebe o roteiro, só dígitos com DDI. */
   whatsapp: string;
   whatsappExibicao: string;
-  /** A tabela de preços vale para passeios até esta data (AAAA-MM-DD). */
-  tabelaValidaAte: string;
+  /** Períodos de alta temporada (AAAA-MM-DD, início e fim entram). Os valores de alta valem pela data do passeio. */
+  altaTemporada: { inicio: string; fim: string }[];
+  /** Dias sem nenhum passeio (31/12): ninguém consegue marcar. */
+  diasBloqueados: string[];
   /** Até que horas dá para reservar o passeio do dia seguinte (HH:MM). */
   limiteVespera: string;
   passeioNoDiaDaChegada: boolean;

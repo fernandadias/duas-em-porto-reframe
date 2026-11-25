@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { config } from "@/lib/catalogo";
-import { dataCurta, diaMes, hojeISO, motivoIndisponivel, paraDate, somarDias } from "@/lib/datas";
+import { dataCurta, hojeISO, motivoIndisponivel, paraDate, somarDias } from "@/lib/datas";
 import { d, locais, rota, t, type Idioma } from "@/lib/i18n";
 import { brl, calcularItem, datasDoItem, estiloDe, getPacote, getPasseio, type Item } from "@/lib/preco";
 import { roteiro, useCarregado, useRoteiro } from "@/lib/roteiro";
@@ -67,8 +67,9 @@ function ItemCard({
           <h3 className="t-card">{nome}</h3>
           {p && item.tipo === "passeio" && (
             <p className="t-apoio text-tinta-2">
-              {dataCurta(item.data, lang)}
-              {turno && ` · ${t(turno.rotulo, lang)}`}
+              {[dataCurta(item.data, lang), turno && t(turno.rotulo, lang), item.transfer && d(item.transfer === "com" ? "comTransfer" : "semTransfer", lang).toLowerCase()]
+                .filter(Boolean)
+                .join(" · ")}
             </p>
           )}
           {pc && item.tipo === "pacote" && (
@@ -81,11 +82,7 @@ function ItemCard({
             </ul>
           )}
           <p className="numeros t-meta mt-1 text-tinta-2">{c.linhas.map((l) => `${l.qtd} × ${l.rotulo}`).join(" · ")}</p>
-          {(c.adicionais.length > 0 || c.local.length > 0) && (
-            <p className="t-meta mt-0.5 text-tinta-2">
-              {[...c.adicionais.map((a) => `+ ${a.rotulo}`), ...c.local.map((a) => `+ ${a.rotulo}${a.qtd > 1 ? ` (${a.qtd})` : ""}, ${d("pagoNoLocal", lang)}`)].join(" · ")}
-            </p>
-          )}
+          {c.alta && <p className="t-meta mt-0.5 font-semibold text-ambar-escuro">{d("altaTemporada", lang)}</p>}
         </div>
         <div className="hidden shrink-0 text-right sm:block">
           {c.aConfirmar ? (
@@ -232,7 +229,10 @@ export function RoteiroView({ lang }: { lang: Idioma }) {
       const m = motivoIndisponivel(p, x.data, chegada, partida);
       if (m === "antes") prob = d("antesDaChegada", lang);
       else if (m === "depois") prob = d("depoisDaPartida", lang);
+      else if (m === "bloqueado") prob = d("diaSemPasseio", lang);
       else if (m) prob = d("erroDataInvalida", lang);
+      // Passeio que ganhou transfer opcional depois de entrar no roteiro.
+      else if (i.tipo === "passeio" && p.transferOpcional && !i.transfer) prob = d("erroTransfer", lang);
       if (prob) break;
     }
     problemas[i.id] = prob;
@@ -243,7 +243,6 @@ export function RoteiroView({ lang }: { lang: Idioma }) {
   const total = validos.reduce((s, c) => s + c.total, 0);
   const sinalACombinar = validos.some((c) => c.sinal === null);
   const sinal = validos.reduce((s, c) => s + (c.sinal ?? 0), 0);
-  const totalLocal = calcs.reduce((s, c) => s + c.totalLocal, 0);
   const aConfirmar = calcs.length - validos.length;
 
   const bloqueios = [
@@ -370,17 +369,11 @@ export function RoteiroView({ lang }: { lang: Idioma }) {
                   <span className="numeros">{brl(total - sinal)}</span>
                 </div>
               )}
-              {totalLocal > 0 && (
-                <div className="t-apoio flex justify-between text-tinta-2">
-                  <span>{d("noLocal", lang)}</span>
-                  <span className="numeros">{brl(totalLocal)}</span>
-                </div>
-              )}
               {aConfirmar > 0 && (
                 <div className="pt-2">
                   <Aviso tom="atencao">
                     <p className="font-semibold">{d("itensAConfirmar", lang, { n: aConfirmar })}</p>
-                    <p className="mt-0.5">{d("foraDaTabela", lang, { data: diaMes(config.tabelaValidaAte, lang) })}</p>
+                    <p className="mt-0.5">{d("semValorTexto", lang)}</p>
                   </Aviso>
                 </div>
               )}

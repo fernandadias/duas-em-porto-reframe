@@ -1,6 +1,6 @@
 import { config } from "./catalogo";
 import type { Periodo } from "@/content/tipos";
-import { dataMensagem, diaMes, type ISO } from "./datas";
+import { dataMensagem, type ISO } from "./datas";
 import { d, t, type Idioma } from "./i18n";
 import { brl, calcularItem, datasDoItem, getPacote, getPasseio, type Item } from "./preco";
 
@@ -60,17 +60,13 @@ const frases = {
   valor: { pt: "Valor", en: "Price", es: "Precio" },
   sinal: { pt: "Sinal", en: "Deposit", es: "Seña" },
   pacote: { pt: "Pacote", en: "Package", es: "Paquete" },
-  local: { pt: "pago no local", en: "paid on site", es: "se paga en el lugar" },
   confirmar: {
     pt: "Podem confirmar as vagas?",
     en: "Could you confirm availability?",
     es: "¿Me confirman los lugares?",
   },
-  aConfirmar: {
-    pt: "a confirmar (data depois de {data})",
-    en: "to be confirmed (date after {data})",
-    es: "a confirmar (fecha posterior al {data})",
-  },
+  aConfirmar: { pt: "a confirmar", en: "to be confirmed", es: "a confirmar" },
+  alta: { pt: "alta temporada", en: "high season", es: "temporada alta" },
 };
 
 type Contexto = { chegada: ISO | null; partida: ISO | null; hotel: string };
@@ -94,7 +90,6 @@ export function montarMensagem(itens: Item[], ctx: Contexto, lang: Idioma, umSo 
   let total = 0;
   let sinal = 0;
   let sinalACombinar = false;
-  let totalLocal = 0;
   let aConfirmar = 0;
 
   ordenados.forEach((item, n) => {
@@ -105,7 +100,8 @@ export function montarMensagem(itens: Item[], ctx: Contexto, lang: Idioma, umSo 
       const p = getPasseio(item.passeio)!;
       const turno = p.turnos?.find((x) => x.id === item.turno);
       L.push(`*${num}${t(p.nomeCurto, lang)}*`);
-      L.push(`${dataMensagem(item.data, lang)}${turno ? `, ${t(turno.rotulo, lang).toLowerCase()}` : ""}`);
+      const transfer = item.transfer && d(item.transfer === "com" ? "comTransfer" : "semTransfer", lang).toLowerCase();
+      L.push([dataMensagem(item.data, lang), turno && t(turno.rotulo, lang).toLowerCase(), transfer].filter(Boolean).join(", "));
     } else {
       const pc = getPacote(item.pacote)!;
       L.push(`*${num}${f("pacote")} ${t(pc.nome, lang)}*`);
@@ -115,24 +111,18 @@ export function montarMensagem(itens: Item[], ctx: Contexto, lang: Idioma, umSo 
       }
     }
     L.push(c.linhas.map((l) => `${l.rotulo}${l.detalhe ? ` (${l.detalhe})` : ""}: ${l.qtd}`).join(" · "));
-    for (const a of c.adicionais) L.push(`+ ${a.rotulo}${a.total ? ` (${brl(a.total)})` : ""}`);
-    for (const a of c.local) {
-      const qtd = a.qtd > 1 ? `: ${a.qtd}` : "";
-      const valor = a.total ? `, ${brl(a.total)}` : "";
-      L.push(`+ ${a.rotulo}${qtd} (${f("local")}${valor})`);
-    }
+    // Alta temporada vai escrita na mensagem: as meninas conferem o valor de cara.
+    const rotuloValor = c.alta ? `${f("valor")} (${f("alta")})` : f("valor");
     if (c.aConfirmar) {
-      const validade = item.tipo === "pacote" ? getPacote(item.pacote)!.validoAte : config.tabelaValidaAte;
-      L.push(`${f("valor")}: ${frases.aConfirmar[lang].replace("{data}", diaMes(validade, lang))}`);
+      L.push(`${rotuloValor}: ${f("aConfirmar")}`);
       aConfirmar++;
     } else {
       const s = c.sinal === null ? d("sinalACombinar", lang) : brl(c.sinal);
-      L.push(`${f("valor")}: ${brl(c.total)} · ${f("sinal")}: ${s}`);
+      L.push(`${rotuloValor}: ${brl(c.total)} · ${f("sinal")}: ${s}`);
       total += c.total;
       if (c.sinal === null) sinalACombinar = true;
       else sinal += c.sinal;
     }
-    totalLocal += c.totalLocal;
     L.push("");
   });
 
@@ -142,7 +132,6 @@ export function montarMensagem(itens: Item[], ctx: Contexto, lang: Idioma, umSo 
       L.push(`${d("sinalPix", lang)}: ${brl(sinal)}${sinalACombinar ? ` + ${d("sinalACombinar", lang)}` : ""}`);
       if (!sinalACombinar) L.push(`${d("restanteNoDia", lang)}: ${brl(total - sinal)}`);
     }
-    if (totalLocal > 0) L.push(`${d("noLocal", lang)}: ${brl(totalLocal)}`);
     if (aConfirmar > 0 && !umSo) L.push(d("itensAConfirmar", lang, { n: aConfirmar }));
     L.push("");
   }

@@ -38,7 +38,7 @@ function CardPacote({ slug, lang }: { slug: string; lang: Idioma }) {
   return (
     <Link
       href={rota(lang, `/pacotes/${pc.slug}`)}
-      className="group flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-papel shadow-card transition-shadow hover:shadow-flutua"
+      className="group flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-linha bg-papel transition-colors hover:border-linha-forte"
     >
       <div className="grid h-40 grid-cols-3 gap-0.5 bg-papel">
         {ps.slice(0, 3).map((p) => (
@@ -148,7 +148,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <Titulo titulo={d("comoFunciona", lang)} />
         <ol className="mt-8 grid gap-5 md:grid-cols-3">
           {passos.map((p) => (
-            <li key={p.n} className="relative rounded-[var(--radius-card)] bg-papel p-6 shadow-card">
+            <li key={p.n} className="relative rounded-[var(--radius-card)] bg-areia p-6">
               <div className="flex items-center gap-3">
                 <span className="numeros t-rotulo grid h-9 w-9 place-items-center rounded-full bg-verde text-white">{p.n}</span>
                 <Icone nome={p.icone} className="text-lg text-tinta-3" />
@@ -169,7 +169,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       {/* Dúvidas */}
       <section className="mx-auto max-w-3xl px-5 pt-20 md:px-8 md:pt-24">
         <Titulo titulo={d("duvidasTitulo", lang)} />
-        <div className="mt-6 divide-y divide-linha rounded-[var(--radius-card)] bg-papel px-5 shadow-card md:px-6">
+        <div className="mt-6 divide-y divide-linha rounded-[var(--radius-card)] border border-linha bg-papel px-5 md:px-6">
           {duvidas.map((s) => (
             <details key={s.id} className="group py-4">
               <summary className="t-rotulo flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">

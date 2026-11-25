@@ -140,7 +140,7 @@ export function CampoData({
         <>
           <div className="fixed inset-0 z-40 bg-tinta/30 sm:hidden" onClick={() => setAberto(false)} />
           <div
-            className="fixed inset-x-0 bottom-0 z-50 rounded-t-3xl bg-papel p-5 pb-8 shadow-flutua sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-0 sm:top-[calc(100%+8px)] sm:w-[340px] sm:rounded-3xl sm:p-4"
+            className="fixed inset-x-0 bottom-0 z-50 rounded-t-3xl border border-linha bg-papel p-5 pb-8 sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-0 sm:top-[calc(100%+8px)] sm:w-[340px] sm:rounded-3xl sm:p-4"
             style={{ animation: "sobe 180ms ease-out" }}
           >
             <p className="t-card mb-3 sm:hidden">{rotulo}</p>

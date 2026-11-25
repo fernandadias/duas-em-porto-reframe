@@ -30,6 +30,19 @@
   --color-alerta: #a13a1f;
   --color-alerta-claro: #fbe7df;
 
+  /* Estilos de passeio: as cores dos quadradinhos da logo completa.
+     Cada estilo tem a cor cheia (marca com ícone) e um tom claro (fundo). */
+  --color-e-praia: #f5c518;
+  --color-e-praia-claro: #fdf2c4;
+  --color-e-mar: #25b8cf;
+  --color-e-mar-claro: #d8f2f7;
+  --color-e-aventura: #f28a1c;
+  --color-e-aventura-claro: #fde4cc;
+  --color-e-cultura: #3fa34d;
+  --color-e-cultura-claro: #dcefde;
+  --color-e-noite: #5a3aa8;
+  --color-e-noite-claro: #e5dff3;
+
   --color-arco-1: #d8322e;
   --color-arco-2: #f28a1c;
   --color-arco-3: #f5c518;
@@ -49,7 +62,7 @@
     scroll-padding-top: 88px;
   }
   body {
-    background: var(--color-areia);
+    background: var(--color-papel);
     color: var(--color-tinta);
     font-family: var(--font-sans);
     font-size: 1rem;

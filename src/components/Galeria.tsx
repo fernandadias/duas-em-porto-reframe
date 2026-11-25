@@ -134,7 +134,7 @@ export function Galeria({ fotos, alt, lang }: { fotos: string[]; alt: string; la
         <button
           type="button"
           onClick={() => setAberta(0)}
-          className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-full bg-papel px-4 py-2.5 t-rotulo-p font-semibold shadow-card hover:bg-areia"
+          className="absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-full bg-papel px-4 py-2.5 t-rotulo-p font-semibold hover:bg-areia"
         >
           <Icone nome="images" />
           {d("verFotos", lang, { n: fotos.length })}

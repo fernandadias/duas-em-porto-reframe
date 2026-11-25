@@ -5,7 +5,7 @@ import { config } from "@/content/config";
 import type { Passeio } from "@/content/tipos";
 import { dataCurta, motivoIndisponivel, primeiraData, textoDias, type ISO } from "@/lib/datas";
 import { d, t, type Idioma } from "@/lib/i18n";
-import { brl, calcularPasseio, datasDoItem, precoAPartir, validarPasseio, type ItemPasseio } from "@/lib/preco";
+import { brl, calcularPasseio, diasOcupados, precoAPartir, validarPasseio, type ItemPasseio } from "@/lib/preco";
 import { novoId, roteiro, useCarregado, useRoteiro } from "@/lib/roteiro";
 import { linkWhats, montarMensagem } from "@/lib/whatsapp";
 import { Icone } from "./Icone";
@@ -47,16 +47,7 @@ export function Reserva({ p, lang }: { p: Passeio; lang: Idioma }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [carregado]);
 
-  const marcados = useMemo(
-    () =>
-      new Set(
-        estado.itens
-          .filter((i) => i.id !== editandoId)
-          .flatMap(datasDoItem)
-          .map((x) => x.data),
-      ),
-    [estado.itens, editandoId],
-  );
+  const marcados = useMemo(() => diasOcupados(estado.itens, editandoId), [estado.itens, editandoId]);
 
   const calc = calcularPasseio(p, { data, qtd, adicionais }, lang);
   const errosTodos = validarPasseio(p, { data, turno, qtd }, { chegada: carregado ? chegada : null, partida }, lang);
@@ -89,7 +80,7 @@ export function Reserva({ p, lang }: { p: Passeio; lang: Idioma }) {
 
   return (
     <>
-      <div id="reserva" className="scroll-mt-24 overflow-hidden rounded-[var(--radius-card)] bg-papel shadow-card">
+      <div id="reserva" className="scroll-mt-24 overflow-hidden rounded-[var(--radius-card)] border border-linha bg-papel">
         <div className="flex items-end justify-between gap-3 px-5 pb-4 pt-5">
           <div>
             <p className="t-meta text-tinta-2">
@@ -130,7 +121,7 @@ export function Reserva({ p, lang }: { p: Passeio; lang: Idioma }) {
                   </p>
                   {marcados.size > 0 && (
                     <p className="flex items-center gap-1.5">
-                      <span className="h-1.5 w-1.5 rounded-full bg-ambar" /> {d("jaTemPasseio", lang)}
+                      <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[conic-gradient(var(--color-e-praia)_0_20%,var(--color-e-mar)_0_40%,var(--color-e-aventura)_0_60%,var(--color-e-cultura)_0_80%,var(--color-e-noite)_0)]" /> {d("jaTemPasseio", lang)}
                     </p>
                   )}
                   {chegada && (

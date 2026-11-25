@@ -31,7 +31,7 @@ export default async function PaginaPoliticas({ params }: PageProps<"/[lang]/pol
         <h1 className="t-titulo">{d("politicas", lang)}</h1>
         <div className="mt-8 space-y-6">
           {politicas.map((s) => (
-            <section key={s.id} id={s.id} className="scroll-mt-24 rounded-[var(--radius-card)] bg-papel p-6 shadow-card">
+            <section key={s.id} id={s.id} className="scroll-mt-24 rounded-[var(--radius-card)] bg-areia p-6">
               <h2 className="t-subtitulo">{t(s.titulo, lang)}</h2>
               <ul className="t-corpo mt-4 max-w-[60ch] space-y-3 text-tinta-2">
                 {tl(s.itens, lang).map((x) => (

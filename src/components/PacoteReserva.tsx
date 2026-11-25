@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { Pacote } from "@/content/tipos";
 import { dataCurta, motivoIndisponivel, primeiraData, textoDias, type ISO } from "@/lib/datas";
 import { d, t, type Idioma } from "@/lib/i18n";
-import { brl, calcularPacote, datasDoItem, faixasDoPacote, getPasseio, validarPacote, type ItemPacote } from "@/lib/preco";
+import { brl, calcularPacote, diasOcupados, estiloDe, faixasDoPacote, getPasseio, validarPacote, type ItemPacote } from "@/lib/preco";
 import { novoId, roteiro, useCarregado, useRoteiro } from "@/lib/roteiro";
 import { linkWhats, montarMensagem } from "@/lib/whatsapp";
 import { Icone } from "./Icone";
@@ -37,16 +37,8 @@ export function PacoteReserva({ pc, lang }: { pc: Pacote; lang: Idioma }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [carregado]);
 
-  const marcados = useMemo(
-    () =>
-      new Set(
-        estado.itens
-          .filter((i) => i.id !== editandoId)
-          .flatMap(datasDoItem)
-          .map((x) => x.data),
-      ),
-    [estado.itens, editandoId],
-  );
+  const marcados = useMemo(() => diasOcupados(estado.itens, editandoId), [estado.itens, editandoId]);
+
 
   const calc = calcularPacote(pc, { datas, qtd }, lang);
   const errosTodos = validarPacote(pc, { datas, qtd }, { chegada: carregado ? chegada : null, partida }, lang);
@@ -74,7 +66,7 @@ export function PacoteReserva({ pc, lang }: { pc: Pacote; lang: Idioma }) {
 
   return (
     <>
-      <div id="reserva" className="scroll-mt-24 overflow-hidden rounded-[var(--radius-card)] bg-papel shadow-card">
+      <div id="reserva" className="scroll-mt-24 overflow-hidden rounded-[var(--radius-card)] border border-linha bg-papel">
         <div className="px-5 pb-4 pt-5">
           <p className="t-preco-destaque">
             {brl(pc.precoAdulto)} <span className="t-apoio font-sans font-normal text-tinta-2">{d("porAdulto", lang)}</span>
@@ -112,7 +104,14 @@ export function PacoteReserva({ pc, lang }: { pc: Pacote; lang: Idioma }) {
                       valor={datas[p.slug] ?? null}
                       aoEscolher={(iso) => setDatas((x) => ({ ...x, [p.slug]: iso }))}
                       bloqueado={(iso) => motivoIndisponivel(p, iso, chegada, partida) !== null || iso > pc.validoAte || outras.has(iso)}
-                      marcados={new Set([...marcados, ...outras])}
+                      marcados={
+                        new Map([
+                          ...marcados,
+                          ...Object.entries(datas)
+                            .filter(([s]) => s !== p.slug)
+                            .map(([s, v]) => [v, estiloDe(s)!] as const),
+                        ])
+                      }
                       chegada={chegada}
                       inicio={datas[p.slug] ?? primeiraData(chegada)}
                       legenda={

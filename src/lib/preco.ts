@@ -32,6 +32,24 @@ export type ItemPacote = {
 
 export type Item = ItemPasseio | ItemPacote;
 
+/** Estilo principal do passeio (o primeiro da lista), para colorir o dia. */
+export function estiloDe(slug: string) {
+  return getPasseio(slug)?.estilo[0];
+}
+
+/** Para cada data ocupada no roteiro, o estilo do passeio daquele dia. */
+export function diasOcupados(itens: Item[], ignorar?: string | null) {
+  const mapa = new Map<ISO, NonNullable<ReturnType<typeof estiloDe>>>();
+  for (const i of itens) {
+    if (i.id === ignorar) continue;
+    for (const x of datasDoItem(i)) {
+      const e = estiloDe(x.passeio);
+      if (e && !mapa.has(x.data)) mapa.set(x.data, e);
+    }
+  }
+  return mapa;
+}
+
 /** Datas que o item ocupa, uma por passeio. */
 export function datasDoItem(item: Item): { passeio: string; data: ISO }[] {
   if (item.tipo === "passeio") return [{ passeio: item.passeio, data: item.data }];

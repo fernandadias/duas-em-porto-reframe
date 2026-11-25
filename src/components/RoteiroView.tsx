@@ -6,9 +6,11 @@ import { useState } from "react";
 import { config } from "@/content/config";
 import { dataCurta, diaMes, hojeISO, motivoIndisponivel, paraDate, somarDias } from "@/lib/datas";
 import { d, locais, rota, t, type Idioma } from "@/lib/i18n";
-import { brl, calcularItem, datasDoItem, getPacote, getPasseio, type Item } from "@/lib/preco";
+import { brl, calcularItem, datasDoItem, estiloDe, getPacote, getPasseio, type Item } from "@/lib/preco";
 import { roteiro, useCarregado, useRoteiro } from "@/lib/roteiro";
 import { choques, linkWhats, montarMensagem } from "@/lib/whatsapp";
+import type { Estilo } from "@/content/tipos";
+import { corEstilo } from "./Estilo";
 import { Icone } from "./Icone";
 import { BlocoChegada } from "./reserva-partes";
 import { Aviso, CampoData, botao } from "./ui";
@@ -19,12 +21,12 @@ function primeira(i: Item) {
     .sort()[0];
 }
 
-function Dia({ iso, lang }: { iso: string; lang: Idioma }) {
+function Dia({ iso, lang, estilo }: { iso: string; lang: Idioma; estilo?: Estilo }) {
   const dt = paraDate(iso);
   const sem = new Intl.DateTimeFormat(locais[lang], { weekday: "short" }).format(dt).replace(".", "");
   const mes = new Intl.DateTimeFormat(locais[lang], { month: "short" }).format(dt).replace(".", "");
   return (
-    <div className="flex w-14 shrink-0 flex-col items-center self-start rounded-2xl bg-papel py-2 shadow-card">
+    <div className={`flex w-14 shrink-0 flex-col items-center self-start rounded-2xl py-2 ${estilo ? corEstilo[estilo].clara : "bg-areia"}`}>
       <span className="t-meta text-tinta-2">{sem}</span>
       <span className="t-preco leading-none">{dt.getDate()}</span>
       <span className="t-meta text-tinta-2">{mes}</span>
@@ -43,7 +45,7 @@ function ItemCard({ item, lang, problema, choque }: { item: Item; lang: Idioma; 
   const editar = p ? rota(lang, `/passeios/${p.slug}?item=${item.id}`) : rota(lang, `/pacotes/${pc!.slug}?item=${item.id}`);
 
   return (
-    <div className="flex-1 overflow-hidden rounded-[var(--radius-card)] bg-papel shadow-card">
+    <div className="flex-1 overflow-hidden rounded-[var(--radius-card)] border border-linha bg-papel">
       <div className="flex gap-4 p-4">
         <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-areia-2 sm:h-24 sm:w-24">
           <Image src={foto} alt="" fill sizes="96px" className="object-cover" />
@@ -131,7 +133,7 @@ export function RoteiroView({ lang }: { lang: Idioma }) {
 
   if (!itens.length)
     return (
-      <div className="mx-auto mt-6 max-w-lg rounded-[var(--radius-card)] bg-papel p-8 text-center shadow-card">
+      <div className="mx-auto mt-6 max-w-lg rounded-[var(--radius-card)] border border-linha bg-papel p-8 text-center">
         <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-areia-2 text-xl text-tinta-2">
           <Icone nome="suitcase" />
         </span>
@@ -185,7 +187,7 @@ export function RoteiroView({ lang }: { lang: Idioma }) {
         <ol className="space-y-4">
           {ordenados.map((i) => (
             <li key={i.id} className="flex gap-3 sm:gap-4">
-              <Dia iso={primeira(i)} lang={lang} />
+              <Dia iso={primeira(i)} lang={lang} estilo={estiloDe(datasDoItem(i).sort((a, b) => a.data.localeCompare(b.data))[0].passeio)} />
               <ItemCard item={i} lang={lang} problema={problemas[i.id]} choque={conflitos[i.id]} />
             </li>
           ))}
@@ -196,7 +198,7 @@ export function RoteiroView({ lang }: { lang: Idioma }) {
           {d("continuarEscolhendo", lang)}
         </Link>
 
-        <details className="group rounded-[var(--radius-card)] bg-papel shadow-card" open={!!partida || !!hotel}>
+        <details className="group rounded-[var(--radius-card)] border border-linha bg-papel" open={!!partida || !!hotel}>
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5 [&::-webkit-details-marker]:hidden">
             <span>
               <span className="t-rotulo block">{d("maisInfosTitulo", lang)}</span>
@@ -241,7 +243,7 @@ export function RoteiroView({ lang }: { lang: Idioma }) {
       </div>
 
       <aside className="pb-20 lg:sticky lg:top-24 lg:self-start lg:pb-0">
-        <div id="resumo" className="scroll-mt-24 overflow-hidden rounded-[var(--radius-card)] bg-papel shadow-card">
+        <div id="resumo" className="scroll-mt-24 overflow-hidden rounded-[var(--radius-card)] border border-linha bg-papel">
           <div className="space-y-2 p-5">
             <h2 className="sr-only">{d("resumo", lang)}</h2>
             <div className="flex items-baseline justify-between pt-1">

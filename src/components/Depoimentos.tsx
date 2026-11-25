@@ -47,7 +47,7 @@ export function Depoimentos({ lang }: { lang: Idioma }) {
           <ul className="space-y-4">
             {baloes.map((x, i) => (
               <li key={x.id} className={`max-w-[32rem] ${i % 2 ? "sm:ml-10" : ""}`}>
-                <div className="rounded-2xl rounded-tl-[4px] bg-papel px-4 pb-3 pt-3.5 text-tinta shadow-[0_1px_1px_rgb(0_0_0/0.12),0_10px_24px_-14px_rgb(0_0_0/0.5)]">
+                <div className="rounded-2xl rounded-tl-[4px] bg-papel px-4 pb-3 pt-3.5 text-tinta">
                   <p className="t-meta font-semibold text-verde">{assinatura(x.nome, t(x.contexto, lang))}</p>
                   <p className="t-corpo mt-1">{t(x.texto, lang)}</p>
                   <button

@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 import { dataLonga, hojeISO, iniciaisSemana, nomeMes, paraISO, type ISO } from "@/lib/datas";
 import { d, type Idioma } from "@/lib/i18n";
+import type { Estilo } from "@/content/tipos";
+import { corEstilo } from "./Estilo";
 import { Icone } from "./Icone";
 
 type Props = {
@@ -12,7 +14,8 @@ type Props = {
   /** Dias que não podem ser escolhidos. */
   bloqueado?: (iso: ISO) => boolean;
   /** Dias que já têm passeio no roteiro. */
-  marcados?: Set<ISO>;
+  /** Dias que já têm passeio no roteiro, com o estilo do passeio (cor do ponto). */
+  marcados?: Map<ISO, Estilo>;
   chegada?: ISO | null;
   /** Mês que abre primeiro. */
   inicio?: ISO | null;
@@ -82,7 +85,7 @@ export function Calendario({ lang, valor, aoEscolher, bloqueado, marcados, chega
           if (!iso) return <span key={`v${i}`} />;
           const off = iso < hoje || (bloqueado?.(iso) ?? false);
           const sel = iso === valor;
-          const marc = marcados?.has(iso);
+          const marc = marcados?.get(iso);
           const cheg = chegada === iso;
           return (
             <div key={iso} className="flex justify-center">
@@ -101,7 +104,12 @@ export function Calendario({ lang, valor, aoEscolher, bloqueado, marcados, chega
                 } ${iso === hoje && !sel ? "ring-1 ring-inset ring-linha-forte" : ""}`}
               >
                 <span className="numeros">{Number(iso.slice(8))}</span>
-                {marc && <span className={`absolute bottom-1 h-1 w-1 rounded-full ${sel ? "bg-white" : "bg-ambar"}`} aria-hidden="true" />}
+                {marc && (
+                  <span
+                    className={`absolute bottom-[3px] h-1.5 w-1.5 rounded-full ring-1 ring-inset ${sel ? "bg-white ring-white" : `${corEstilo[marc].ponto} ring-tinta/25`}`}
+                    aria-hidden="true"
+                  />
+                )}
                 {cheg && (
                   <Icone
                     nome="plane-arrival"

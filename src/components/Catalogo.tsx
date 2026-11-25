@@ -9,6 +9,7 @@ import { dataCurta, proximaSaida, textoDias } from "@/lib/datas";
 import { d, rota, t, type Idioma } from "@/lib/i18n";
 import { brl, datasDoItem, precoAPartir } from "@/lib/preco";
 import { useCarregado, useRoteiro } from "@/lib/roteiro";
+import { MarcaEstilo } from "./Estilo";
 import { Icone } from "./Icone";
 
 export function CardPasseio({ p, lang }: { p: Passeio; lang: Idioma }) {
@@ -21,7 +22,7 @@ export function CardPasseio({ p, lang }: { p: Passeio; lang: Idioma }) {
   return (
     <Link
       href={rota(lang, `/passeios/${p.slug}`)}
-      className="group flex flex-col overflow-hidden rounded-[var(--radius-card)] bg-papel shadow-card transition-shadow hover:shadow-flutua"
+      className="group flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-linha bg-papel transition-colors hover:border-linha-forte"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-areia-2">
         <Image
@@ -41,6 +42,11 @@ export function CardPasseio({ p, lang }: { p: Passeio; lang: Idioma }) {
           {!noRoteiro && p.destaque && (
             <span className="t-meta rounded-full bg-papel/95 px-2.5 py-1 font-semibold text-tinta">{d("maisProcurados", lang)}</span>
           )}
+        </div>
+        <div className="absolute bottom-3 left-3 flex gap-1.5">
+          {p.estilo.map((e) => (
+            <MarcaEstilo key={e} id={e} lang={lang} />
+          ))}
         </div>
       </div>
       <div className="flex flex-1 flex-col p-5">
@@ -81,7 +87,19 @@ export function CardPasseio({ p, lang }: { p: Passeio; lang: Idioma }) {
   );
 }
 
-function Chip({ ativo, onClick, icone, children }: { ativo: boolean; onClick: () => void; icone?: string; children: React.ReactNode }) {
+function Chip({
+  ativo,
+  onClick,
+  icone,
+  marca,
+  children,
+}: {
+  ativo: boolean;
+  onClick: () => void;
+  icone?: string;
+  marca?: React.ReactNode;
+  children: React.ReactNode;
+}) {
   return (
     <button
       type="button"
@@ -91,7 +109,8 @@ function Chip({ ativo, onClick, icone, children }: { ativo: boolean; onClick: ()
         ativo ? "border-verde bg-verde text-white" : "border-linha-forte bg-papel text-tinta hover:border-tinta/40"
       }`}
     >
-      {icone && <Icone nome={icone} className={`text-[0.8rem] ${ativo ? "text-white" : "text-tinta-3"}`} />}
+      {marca}
+      {icone && <Icone nome={icone} className={`text-[0.8rem] ${ativo ? "text-white" : "text-tinta-2"}`} />}
       {children}
     </button>
   );
@@ -131,7 +150,12 @@ export function Catalogo({ passeios, lang }: { passeios: Passeio[]; lang: Idioma
               {d("todos", lang)}
             </Chip>
             {estilos.map((c) => (
-              <Chip key={c.id} ativo={estilo === c.id} onClick={() => setEstilo(estilo === c.id ? null : c.id)} icone={c.icone}>
+              <Chip
+                key={c.id}
+                ativo={estilo === c.id}
+                onClick={() => setEstilo(estilo === c.id ? null : c.id)}
+                marca={<MarcaEstilo id={c.id} lang={lang} tamanho="p" decorativo />}
+              >
                 {t(c.rotulo, lang)}
               </Chip>
             ))}

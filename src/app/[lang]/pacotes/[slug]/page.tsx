@@ -60,7 +60,7 @@ export default async function PaginaPacote({ params }: PageProps<"/[lang]/pacote
           <ol className="mt-4 space-y-4">
             {passeios.map((p, i) => (
               <li key={p.slug}>
-                <Link href={rota(lang, `/passeios/${p.slug}`)} className="group flex gap-4 overflow-hidden rounded-[var(--radius-card)] bg-papel p-3 shadow-card hover:shadow-flutua">
+                <Link href={rota(lang, `/passeios/${p.slug}`)} className="group flex gap-4 overflow-hidden rounded-[var(--radius-card)] border border-linha bg-papel p-3 transition-colors hover:border-linha-forte">
                   <div className="relative aspect-square w-28 shrink-0 overflow-hidden rounded-2xl sm:w-36">
                     <Image src={p.fotos[0]} alt={t(p.nome, lang)} fill sizes="144px" className="object-cover transition-transform duration-500 group-hover:scale-105" />
                   </div>

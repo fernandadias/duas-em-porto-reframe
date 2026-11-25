@@ -11,7 +11,7 @@ export function ChegadaHero({ lang }: { lang: Idioma }) {
   const { chegada } = useRoteiro();
   const carregado = useCarregado();
   return (
-    <div className="rounded-3xl bg-papel p-4 shadow-flutua sm:p-5">
+    <div className="rounded-3xl bg-papel p-4 sm:p-5">
       <p className="t-card mb-3 px-1">{d("quandoChega", lang)}</p>
       <div className="flex flex-col gap-3 sm:flex-row">
         <div className="flex-1">

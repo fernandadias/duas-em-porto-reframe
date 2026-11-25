@@ -5,6 +5,7 @@ import { comQuem, estilos } from "@/content/categorias";
 import { passeios } from "@/content/passeios";
 import { politicas } from "@/content/politicas";
 import { CardPasseio } from "@/components/Catalogo";
+import { MarcaEstilo } from "@/components/Estilo";
 import { Galeria } from "@/components/Galeria";
 import { Icone } from "@/components/Icone";
 import { Reserva } from "@/components/Reserva";
@@ -81,10 +82,7 @@ export default async function PaginaPasseio({ params }: PageProps<"/[lang]/passe
   const p = getPasseio(slug);
   if (!p) notFound();
 
-  const tags = [
-    ...p.estilo.map((e) => estilos.find((x) => x.id === e)!),
-    ...p.comQuem.map((c) => comQuem.find((x) => x.id === c)!),
-  ].filter(Boolean);
+  const tagsQuem = p.comQuem.map((c) => comQuem.find((x) => x.id === c)!).filter(Boolean);
   const politicasResumo = ["cancelamento", "chuva"].map((id) => politicas.find((x) => x.id === id)!).filter(Boolean);
 
   return (
@@ -107,9 +105,15 @@ export default async function PaginaPasseio({ params }: PageProps<"/[lang]/passe
             {d("todosPasseios", lang)}
           </Link>
           <div className="flex flex-wrap gap-1.5">
-            {tags.map((c) => (
-              <span key={c.id} className="t-meta inline-flex items-center gap-1.5 rounded-full bg-papel px-2.5 py-1 font-medium text-tinta-2 shadow-[inset_0_0_0_1px_var(--color-linha)]">
-                <Icone nome={c.icone} className="text-[0.65rem] text-tinta-3" />
+            {p.estilo.map((e) => (
+              <span key={e} className="t-meta inline-flex items-center gap-1.5 rounded-full border border-linha bg-papel py-1 pl-1 pr-2.5 font-semibold text-tinta">
+                <MarcaEstilo id={e} lang={lang} tamanho="p" decorativo />
+                {t(estilos.find((x) => x.id === e)?.rotulo, lang)}
+              </span>
+            ))}
+            {tagsQuem.map((c) => (
+              <span key={c.id} className="t-meta inline-flex items-center gap-1.5 rounded-full border border-linha bg-papel px-2.5 py-1 font-medium text-tinta-2">
+                <Icone nome={c.icone} className="text-[0.65rem] text-tinta-2" />
                 {t(c.rotulo, lang)}
               </span>
             ))}
@@ -117,7 +121,7 @@ export default async function PaginaPasseio({ params }: PageProps<"/[lang]/passe
           <h1 className="t-titulo mt-4">{t(p.nome, lang)}</h1>
           <p className="t-destaque mt-3 max-w-[60ch] text-tinta-2">{t(p.resumo, lang)}</p>
 
-          <div className="mt-8 grid gap-5 rounded-[var(--radius-card)] bg-papel p-5 shadow-card sm:grid-cols-2 md:p-6">
+          <div className="mt-8 grid gap-5 rounded-[var(--radius-card)] bg-areia p-5 sm:grid-cols-2 md:p-6">
             <Fato icone="calendar-days" rotulo={d("saidas", lang)} valor={`${textoDias(p.dias, lang)}${p.observacaoDias ? `. ${t(p.observacaoDias, lang)}` : ""}`} />
             <Fato icone="clock" rotulo={d("horario", lang)} valor={t(p.horario, lang)} />
             <Fato icone={p.embarque === "hotel" ? "van" : "location-dot"} rotulo={d("embarque", lang)} valor={t(p.embarqueTexto, lang)} />

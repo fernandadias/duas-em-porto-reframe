@@ -72,7 +72,7 @@ export function LinhaFaixa({ f, valor, aoMudar, lang, max }: { f: Faixa; valor: 
         <p className="t-meta mt-0.5 text-tinta-2">
           {f.detalhe && <span>{t(f.detalhe, lang)} · </span>}
           <span className="numeros font-semibold text-tinta">{f.preco === 0 ? d("gratis", lang) : brl(f.preco)}</span>
-          {f.precoDe && <span className="numeros ml-1 text-tinta-3 line-through">{brl(f.precoDe)}</span>}
+          {f.precoDe && <span className="numeros ml-1 text-tinta-2 line-through">{brl(f.precoDe)}</span>}
         </p>
       </div>
       <Contador valor={valor} aoMudar={aoMudar} max={f.max ?? max ?? 20} rotulo={t(f.rotulo, lang)} />
@@ -167,7 +167,7 @@ export function ModalAdicionado({ lang, titulo, detalhe, aoFechar }: { lang: Idi
         role="dialog"
         aria-modal="true"
         aria-labelledby="adicionado-titulo"
-        className="w-full max-w-md rounded-t-3xl bg-papel p-6 pb-8 shadow-flutua sm:rounded-3xl sm:pb-6"
+        className="w-full max-w-md rounded-t-3xl bg-papel p-6 pb-8 sm:rounded-3xl sm:pb-6"
         onClick={(e) => e.stopPropagation()}
         style={{ animation: "sobe 220ms cubic-bezier(.2,.8,.2,1)" }}
       >

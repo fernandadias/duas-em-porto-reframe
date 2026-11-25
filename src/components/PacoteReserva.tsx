@@ -3,14 +3,17 @@
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import type { Pacote } from "@/content/tipos";
-import { dataCurta, motivoIndisponivel, primeiraData, textoDias, type ISO } from "@/lib/datas";
+import { motivoIndisponivel, primeiraData, textoDias, type ISO } from "@/lib/datas";
 import { d, t, type Idioma } from "@/lib/i18n";
 import { brl, calcularPacote, diasOcupados, estiloDe, faixasDoPacote, getPasseio, validarPacote, type ItemPacote } from "@/lib/preco";
 import { novoId, roteiro, useCarregado, useRoteiro } from "@/lib/roteiro";
 import { linkWhats, montarMensagem } from "@/lib/whatsapp";
 import { Icone } from "./Icone";
-import { BarraCelular, BlocoChegada, Erros, LinhaFaixa, ModalAdicionado, Passo, Resumo } from "./reserva-partes";
-import { CampoData, botao } from "./ui";
+import { BarraCelular, BlocoChegada, Erros, EsperaPilula, LinhaFaixa, ModalAdicionado, Passo, Resumo } from "./reserva-partes";
+import { AreaRolavel, CampoData, botao } from "./ui";
+
+/** Botões do painel: 48 px de altura; se o texto não couber numa linha, o botão cresce em vez de espremer. */
+const tamanhoBotao = "min-h-12 px-4! py-2 text-center leading-tight";
 
 export function PacoteReserva({ pc, lang }: { pc: Pacote; lang: Idioma }) {
   const estado = useRoteiro();
@@ -54,9 +57,19 @@ export function PacoteReserva({ pc, lang }: { pc: Pacote; lang: Idioma }) {
     datas,
     qtd: Object.fromEntries(Object.entries(qtd).filter(([, v]) => v > 0)),
   });
-  const salvar = () => {
+  // Com erro, o primeiro passo com problema aparece dentro do painel (no desktop ele rola por dentro).
+  const tentar = () => {
     setTentou(true);
-    if (errosTodos.length) return;
+    if (!errosTodos.length) return false;
+    requestAnimationFrame(() => {
+      const area = document.querySelector<HTMLElement>("#reserva [data-rolagem]");
+      const alvo = area?.querySelector('[aria-invalid="true"]')?.closest("section");
+      if (area && alvo && area.scrollHeight > area.clientHeight) alvo.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    });
+    return true;
+  };
+  const salvar = () => {
+    if (tentar()) return;
     const it = item();
     if (editandoId) roteiro.atualizar(it);
     else roteiro.adicionar(it);
@@ -66,25 +79,29 @@ export function PacoteReserva({ pc, lang }: { pc: Pacote; lang: Idioma }) {
 
   return (
     <>
-      <div id="reserva" className="scroll-mt-24 overflow-hidden rounded-[var(--radius-card)] border border-linha bg-papel">
-        <div className="px-5 pb-4 pt-5">
-          <p className="t-preco-destaque">
-            {brl(pc.precoAdulto)} <span className="t-apoio font-sans font-normal text-tinta-2">{d("porAdulto", lang)}</span>
-          </p>
-          <p className="t-meta mt-1 text-tinta-2">{d("escolhaDatasPacote", lang)}</p>
-        </div>
+      <div id="reserva" className="flex scroll-mt-24 flex-col overflow-hidden rounded-[var(--radius-card)] border border-linha bg-papel lg:min-h-0">
+        <AreaRolavel className="lg:min-h-0 lg:flex-auto lg:overflow-y-auto">
+          <div className="px-5 pb-3 pt-4">
+            <p className="t-preco-destaque">
+              {brl(pc.precoAdulto)} <span className="t-apoio font-sans font-normal text-tinta-2">{d("porAdulto", lang)}</span>
+            </p>
+            <p className="t-meta mt-1 text-tinta-2">{d("escolhaDatasPacote", lang)}</p>
+          </div>
 
-        <Passo n={1} titulo={d("chegada", lang)}>
-          {carregado && <BlocoChegada lang={lang} rotuloVisivel={false} />}
-        </Passo>
+          <BlocoChegada n={1} lang={lang} erro={tentou ? errosTodos.find((e) => e.campo === "chegada")?.msg : undefined} />
 
-        <Passo n={2} titulo={d("passeiosDoPacote", lang)}>
-          <div className="space-y-3">
-            {passeios.map((p, i) => {
-              const outras = new Set(Object.entries(datas).filter(([s]) => s !== p.slug).map(([, v]) => v));
-              return (
-                <div key={p.slug}>
-                  <div className="mb-2 flex items-center gap-3">
+          <Passo n={2} titulo={d("passeiosDoPacote", lang)} feito={carregado && passeios.every((p) => datas[p.slug]) && !errosTodos.some((e) => e.campo === "data")}>
+            {/* Linha única quando cabe (painel do desktop); no celular a data desce para baixo do nome. */}
+            <ul className="@container divide-y divide-linha">
+              {passeios.map((p, i) => {
+                const outras = new Set(Object.entries(datas).filter(([s]) => s !== p.slug).map(([, v]) => v));
+                const sel = datas[p.slug];
+                const invalida = !!sel && (motivoIndisponivel(p, sel, chegada, partida) !== null || sel > pc.validoAte || outras.has(sel));
+                return (
+                  <li
+                    key={p.slug}
+                    className="grid grid-cols-[2.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 py-2.5 first:pt-0 last:pb-0 @min-[22rem]:grid-cols-[2.5rem_minmax(0,1fr)_auto]"
+                  >
                     <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg">
                       <Image src={p.fotos[0]} alt="" fill sizes="40px" className="object-cover" />
                     </div>
@@ -94,62 +111,56 @@ export function PacoteReserva({ pc, lang }: { pc: Pacote; lang: Idioma }) {
                       </p>
                       <p className="t-meta text-tinta-2">{textoDias(p.dias, lang)}</p>
                     </div>
-                  </div>
-                  {carregado && (
-                    <CampoData
-                      key={`${p.slug}-${chegada}-${editandoId}`}
-                      lang={lang}
-                      rotulo={`${d("dataPasseio", lang)}: ${t(p.nomeCurto, lang)}`}
-                      rotuloVisivel={false}
-                      valor={datas[p.slug] ?? null}
-                      aoEscolher={(iso) => setDatas((x) => ({ ...x, [p.slug]: iso }))}
-                      bloqueado={(iso) => motivoIndisponivel(p, iso, chegada, partida) !== null || iso > pc.validoAte || outras.has(iso)}
-                      marcados={
-                        new Map([
-                          ...marcados,
-                          ...Object.entries(datas)
-                            .filter(([s]) => s !== p.slug)
-                            .map(([s, v]) => [v, estiloDe(s)!] as const),
-                        ])
-                      }
-                      chegada={chegada}
-                      inicio={datas[p.slug] ?? primeiraData(chegada)}
-                      legenda={
-                        <p>
-                          <span className="font-semibold text-tinta">{d("saiEm", lang)}:</span> {textoDias(p.dias, lang).toLowerCase()}
-                        </p>
-                      }
-                    />
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </Passo>
-
-        <Passo n={3} titulo={d("pessoas", lang)}>
-          <div className="divide-y divide-linha">
-            {faixas.map((f) => (
-              <LinhaFaixa key={f.id} f={f} lang={lang} valor={qtd[f.id] ?? 0} aoMudar={(n) => setQtd((q) => ({ ...q, [f.id]: n }))} />
-            ))}
-          </div>
-        </Passo>
-
-        <div className="space-y-4 border-t border-linha bg-areia/50 px-5 py-5">
-          {Object.keys(datas).length > 0 && (
-            <ul className="t-apoio space-y-1">
-              {passeios
-                .filter((p) => datas[p.slug])
-                .sort((a, b) => datas[a.slug].localeCompare(datas[b.slug]))
-                .map((p) => (
-                  <li key={p.slug} className="flex items-center gap-2">
-                    <Icone nome="calendar-days" className="text-xs text-tinta-3" />
-                    <span className="font-semibold">{dataCurta(datas[p.slug], lang)}</span>
-                    <span className="text-tinta-2">{t(p.nomeCurto, lang)}</span>
+                    <div className="col-start-2 justify-self-start @min-[22rem]:col-start-3 @min-[22rem]:row-start-1">
+                      {carregado ? (
+                        <CampoData
+                          key={`${p.slug}-${chegada}-${editandoId}`}
+                          lang={lang}
+                          modo="flutuante"
+                          gatilho="pilula"
+                          alinhar="fim"
+                          rotulo={`${d("dataPasseio", lang)}: ${t(p.nomeCurto, lang)}`}
+                          erro={tentou && (!sel || invalida) ? d("erroDataInvalida", lang) : undefined}
+                          valor={datas[p.slug] ?? null}
+                          aoEscolher={(iso) => setDatas((x) => ({ ...x, [p.slug]: iso }))}
+                          bloqueado={(iso) => motivoIndisponivel(p, iso, chegada, partida) !== null || iso > pc.validoAte || outras.has(iso)}
+                          marcados={
+                            new Map([
+                              ...marcados,
+                              ...Object.entries(datas)
+                                .filter(([s]) => s !== p.slug)
+                                .map(([s, v]) => [v, estiloDe(s)!] as const),
+                            ])
+                          }
+                          chegada={chegada}
+                          inicio={datas[p.slug] ?? primeiraData(chegada)}
+                          legenda={
+                            <p>
+                              <span className="font-semibold text-tinta">{d("saiEm", lang)}:</span> {textoDias(p.dias, lang).toLowerCase()}
+                            </p>
+                          }
+                        />
+                      ) : (
+                        <EsperaPilula />
+                      )}
+                    </div>
                   </li>
-                ))}
+                );
+              })}
             </ul>
-          )}
+          </Passo>
+
+          <Passo n={3} titulo={d("pessoas", lang)}>
+            <div className="divide-y divide-linha">
+              {faixas.map((f) => (
+                <LinhaFaixa key={f.id} f={f} lang={lang} valor={qtd[f.id] ?? 0} aoMudar={(n) => setQtd((q) => ({ ...q, [f.id]: n }))} />
+              ))}
+            </div>
+          </Passo>
+
+        </AreaRolavel>
+
+        <div className="shrink-0 space-y-3 border-t border-linha bg-areia/50 px-5 py-4">
           {calc.linhas.length > 0 && separado > calc.total && (
             <div className="t-apoio flex items-center justify-between rounded-xl bg-ambar-claro px-3.5 py-2.5 text-ambar-escuro">
               <span>
@@ -160,19 +171,19 @@ export function PacoteReserva({ pc, lang }: { pc: Pacote; lang: Idioma }) {
           )}
           <Resumo c={calc} lang={lang} validade={pc.validoAte} />
           <Erros erros={erros.map((e) => e.msg)} />
-          <div className="grid gap-2.5">
-            <button type="button" onClick={salvar} className={`${botao.primario} h-12`}>
-              <Icone nome={editandoId ? "check" : "plus"} className="text-sm" />
+          <div className="grid gap-2">
+            <button type="button" onClick={salvar} className={`${botao.primario} ${tamanhoBotao}`}>
+              <Icone nome={editandoId ? "check" : "plus"} className="shrink-0 text-sm" />
               {editandoId ? d("salvarAlteracoes", lang) : d("adicionarRoteiro", lang)}
             </button>
             {linkAgora ? (
-              <a href={linkAgora} target="_blank" rel="noopener noreferrer" className={`${botao.secundario} h-12`}>
-                <Icone nome="whatsapp" className="text-lg text-[#157a43]" />
+              <a href={linkAgora} target="_blank" rel="noopener noreferrer" className={`${botao.secundario} ${tamanhoBotao}`}>
+                <Icone nome="whatsapp" className="shrink-0 text-lg text-[#157a43]" />
                 {d("reservarAgora", lang)}
               </a>
             ) : (
-              <button type="button" onClick={() => setTentou(true)} className={`${botao.secundario} h-12`}>
-                <Icone nome="whatsapp" className="text-lg text-[#157a43]" />
+              <button type="button" onClick={tentar} className={`${botao.secundario} ${tamanhoBotao}`}>
+                <Icone nome="whatsapp" className="shrink-0 text-lg text-[#157a43]" />
                 {d("reservarAgora", lang)}
               </button>
             )}

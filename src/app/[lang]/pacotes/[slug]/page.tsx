@@ -80,7 +80,7 @@ export default async function PaginaPacote({ params }: PageProps<"/[lang]/pacote
           </ol>
         </article>
 
-        <aside className="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:rounded-[var(--radius-card)] lg:pb-1 sem-barra">
+        <aside className="lg:sticky lg:top-24 lg:flex lg:max-h-[calc(100dvh-7rem)] lg:flex-col lg:self-start">
           <PacoteReserva pc={pc} lang={lang} />
         </aside>
       </div>

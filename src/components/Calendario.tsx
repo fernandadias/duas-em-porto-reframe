@@ -51,13 +51,13 @@ export function Calendario({ lang, valor, aoEscolher, bloqueado, marcados, chega
 
   return (
     <div className="select-none">
-      <div className="mb-2 flex items-center justify-between">
+      <div className="mb-1 flex items-center justify-between">
         <button
           type="button"
           onClick={() => mover(-1)}
           disabled={!podeVoltar}
           aria-label={d("anterior", lang)}
-          className="grid h-9 w-9 place-items-center rounded-full text-tinta-2 transition-colors hover:bg-areia-2 disabled:opacity-25 disabled:hover:bg-transparent"
+          className="grid h-11 w-11 place-items-center rounded-full text-tinta-2 transition-colors hover:bg-areia-2 disabled:opacity-25 disabled:hover:bg-transparent"
         >
           <Icone nome="chevron-left" className="text-sm" />
         </button>
@@ -68,7 +68,7 @@ export function Calendario({ lang, valor, aoEscolher, bloqueado, marcados, chega
           type="button"
           onClick={() => mover(1)}
           aria-label={d("proxima", lang)}
-          className="grid h-9 w-9 place-items-center rounded-full text-tinta-2 transition-colors hover:bg-areia-2"
+          className="grid h-11 w-11 place-items-center rounded-full text-tinta-2 transition-colors hover:bg-areia-2"
         >
           <Icone nome="chevron-right" className="text-sm" />
         </button>
@@ -93,9 +93,10 @@ export function Calendario({ lang, valor, aoEscolher, bloqueado, marcados, chega
                 type="button"
                 disabled={off}
                 onClick={() => aoEscolher(iso)}
+                data-dia
                 aria-pressed={sel}
                 aria-label={dataLonga(iso, lang)}
-                className={`t-rotulo-p relative grid h-10 w-10 place-items-center rounded-full transition-colors ${
+                className={`t-rotulo-p relative grid aspect-square w-full max-w-11 place-items-center rounded-full transition-colors ${
                   sel
                     ? "bg-verde font-semibold text-white"
                     : off

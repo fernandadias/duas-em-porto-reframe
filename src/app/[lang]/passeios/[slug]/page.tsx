@@ -184,7 +184,7 @@ export default async function PaginaPasseio({ params }: PageProps<"/[lang]/passe
           </section>
         </article>
 
-        <aside className="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:rounded-[var(--radius-card)] lg:pb-1 sem-barra">
+        <aside className="lg:sticky lg:top-24 lg:flex lg:max-h-[calc(100dvh-7rem)] lg:flex-col lg:self-start">
           <Reserva p={p} lang={lang} />
         </aside>
       </div>

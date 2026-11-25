@@ -90,15 +90,20 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
   return (
     <main>
-      {/* Hero */}
-      <section className="relative">
-        <div className="absolute inset-0 overflow-hidden">
-          <Image src="/img/trancoso/06.jpg" alt="" fill priority sizes="100vw" className="object-cover object-[50%_62%]" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0c1d16]/90 via-[#0c1d16]/45 to-[#0c1d16]/10" />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0c1d16]/55 via-[#0c1d16]/20 to-transparent" />
+      {/* Hero: a foto das duas. Abaixo de lg a foto fica em cima e se dissolve no
+          verde-escuro, com o texto embaixo, fora do rosto delas. A partir de lg a foto
+          ocupa tudo, as duas ficam à direita e o degradê escurece só o lado do texto. */}
+      <section className="relative bg-[#0c1d16]">
+        <div className="absolute inset-x-0 top-0 h-[330px] overflow-hidden sm:h-[440px] md:h-[500px] lg:bottom-0 lg:h-auto">
+          <Image src="/img/hero.jpg" alt="" fill priority sizes="100vw" className="object-cover object-[75%_35%] lg:object-[40%_35%]" />
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent from-45% to-[#0c1d16] lg:hidden" />
+          <div className="absolute inset-0 hidden bg-gradient-to-r from-[#0c1d16]/90 via-[#0c1d16]/60 via-40% to-transparent to-62% lg:block" />
+          <div className="absolute inset-0 hidden bg-gradient-to-t from-[#0c1d16]/60 to-transparent to-50% lg:block" />
+          {/* a espuma da onda fica logo atrás da primeira linha do título */}
+          <div className="absolute inset-0 hidden bg-[radial-gradient(ellipse_34%_26%_at_40%_24%,rgb(12_29_22/0.6),transparent)] lg:block" />
         </div>
-        <div className="relative mx-auto flex min-h-[600px] max-w-6xl flex-col justify-end px-5 pb-10 pt-28 md:min-h-[640px] md:px-8 md:pb-14">
-          <h1 className="t-display max-w-5xl text-white">
+        <div className="relative mx-auto flex max-w-6xl flex-col px-5 pb-10 pt-[250px] sm:pt-[350px] md:px-8 md:pb-14 md:pt-[410px] lg:min-h-[640px] lg:justify-end lg:pt-28">
+          <h1 className="t-display max-w-5xl text-white lg:max-w-[30rem] xl:max-w-[40rem]">
             {d("heroTitulo", lang)
               .split(/(?<=\.)\s+/)
               .map((frase) => (
@@ -107,8 +112,8 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
                 </span>
               ))}
           </h1>
-          <p className="t-destaque mt-5 max-w-xl text-white/90">{d("heroTexto", lang)}</p>
-          <div className="mt-8 max-w-xl">
+          <p className="t-destaque mt-5 max-w-xl text-white lg:max-w-[30rem]">{d("heroTexto", lang)}</p>
+          <div className="mt-8 max-w-xl lg:max-w-[30rem]">
             <ChegadaHero lang={lang} />
           </div>
         </div>

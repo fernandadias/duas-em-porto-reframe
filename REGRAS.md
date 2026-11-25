@@ -63,6 +63,13 @@ Versão 1, 25/11/2026. Protótipo sem backend: o roteiro fica guardado no navega
 - Capas: o post de barcos não tinha, entrou a foto do Barco Pirata. A da Fazenda Mãe Tereza era uma arte com "Faça sua reserva" escrito; entrou a foto do lago.
 - O endereço antigo de cada post fica guardado (`urlAntiga`), para redirecionar quando o site novo entrar no domínio.
 
+**Roteiro de 5 dias (guia digital)**
+- Página de vendas em `/pt/roteiro-de-5-dias`, com o conteúdo da página antiga (`src/content/roteiro-5-dias.ts`). A compra fecha no checkout da Kiwify, não no WhatsApp.
+- Cada botão de compra leva um `src` próprio (`site-topo`, `site-preco`, `site-barra`), para elas saberem na Kiwify de onde veio a venda.
+- O guia e a página são só em português. Em inglês e espanhol, a página avisa e o navegador traduz.
+- O selo dourado de "100% garantia" saiu: a garantia virou texto, ao lado do preço.
+- Caminhos até a página: um banner na home (antes das dúvidas), no fim da lista do blog e o link no rodapé. Não entrou no menu do topo para não confundir com o "Roteiro" do carrinho.
+
 **Categorias**
 - Dois filtros em vez de uma lista só:
   - "Com quem você vem?": casal, família, com crianças, amigos, viagem solo.
@@ -97,6 +104,12 @@ Versão 1, 25/11/2026. Protótipo sem backend: o roteiro fica guardado no navega
 22. **Blog revisado:** conferir a revisão leve e os resumos que escrevi.
 23. **Cadastur vencido:** o certificado que aparece no site (bloco das duas e rodapé) vale de 29/07/2024 a 29/07/2026. Precisa do renovado.
 24. **Como funcionam os passeios:** os 5 passos vieram da imagem da página home-2 e viraram texto, nos três idiomas (`src/content/como-funciona.ts`). Conferir, principalmente o horário de busca (7h30 a 8h30) e o parcelamento em até 6x.
+25. **Roteiro de 5 dias, acesso:** a página antiga diz "atualizações até 2027", e o FAQ diz "acesso por 1 ano (365 dias)". Qual vale?
+26. **Roteiro de 5 dias, parcelamento:** o preço diz "4x de R$ 10,73", e o FAQ diz "até 6 vezes no cartão". Qual vale?
+27. **Roteiro de 5 dias, preço de referência:** manter o "de R$ 127" e os valores dos bônus (R$ 47, R$ 27, R$ 27)?
+28. **Roteiro de 5 dias, Kiwify:** confirmar o link do checkout. Os botões antigos usavam `src=botao1`, `botaocompreco` e `botaobonus`; os novos usam `site-topo`, `site-preco` e `site-barra`.
+29. **Roteiro de 5 dias, depoimento:** a foto da gruta ao lado da frase da Luiza Alencar é dela? E pode usar o nome e a profissão?
+30. **Roteiro de 5 dias, nome:** no site o guia aparece como "Roteiro de 5 dias", e o nome "Roteiro: Esquinas de Porto" fica no mockup e no aviso legal. É assim que querem chamar?
 
 ## Para a versão com Sanity
 

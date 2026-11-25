@@ -211,3 +211,46 @@ export type PassoComoFunciona = {
   /** Itens com número (1, 2, 3...), quando são etapas em ordem. */
   numerado?: boolean;
 };
+
+/** Imagem com medida, para o next/image não pular o layout. */
+export type ImagemMedida = { src: string; largura: number; altura: number; alt: string };
+
+/**
+ * Produto digital vendido fora do WhatsApp (checkout na Kiwify). Só em português.
+ * No Sanity: documento "produtoDigital", um por produto.
+ */
+export type ProdutoDigital = {
+  slug: string;
+  /** Nome do produto como aparece no checkout e no aviso legal. */
+  nome: string;
+  marca: ImagemMedida;
+  titulo: string;
+  subtitulo: string;
+  texto: string;
+  mockup: ImagemMedida;
+  faixa: ImagemMedida;
+  /** Link do checkout, sem o parâmetro src (o site acrescenta um por botão). */
+  checkout: string;
+  preco: { de: number; por: number; parcelas: number; valorParcela: number };
+  formasPagamento: string;
+  garantias: { icone: string; titulo: string }[];
+  comoChega: string[];
+  oQueE: string;
+  paginas: string;
+  inclui: string[];
+  incluiFrase: string;
+  suporte: { titulo: string; texto: string; frase: string; foto: ImagemMedida };
+  bonus: { titulo: string; texto: string; valor: number }[];
+  depoimento: { texto: string; nome: string; profissao: string; foto: ImagemMedida };
+  prints: ImagemMedida[];
+  paraQuem: string[];
+  naoPara: string[];
+  paraQuemFrase: string;
+  oferta: string;
+  garantiaTexto: string;
+  faq: { pergunta: string; resposta: string }[];
+  aviso: string;
+  direitos: string;
+  /** Endereço no WordPress, para o redirecionamento 301 na versão final. */
+  urlAntiga: string;
+};

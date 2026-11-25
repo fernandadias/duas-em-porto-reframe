@@ -364,6 +364,23 @@ const dic = {
     es: "Certificado de Guía de Turismo en Cadastur, el registro del Ministerio de Turismo de Brasil.",
   },
 
+  // produto digital
+  roteiro5Dias: { pt: "Roteiro de 5 dias", en: "5-day guide", es: "Guía de 5 días" },
+  guiaEmPortugues: {
+    pt: "",
+    en: "This guide and this page are only in Portuguese. Your browser can translate the page.",
+    es: "Esta guía y esta página están solo en portugués. Tu navegador puede traducir la página.",
+  },
+
+  bannerGuiaTitulo: { pt: "Vai explorar Porto por conta própria?", en: "Exploring Porto Seguro on your own?", es: "¿Vas a recorrer Porto por tu cuenta?" },
+  bannerGuiaTexto: {
+    pt: "O nosso Roteiro de 5 dias traz a programação de cada dia, praias, onde comer e como se locomover, com suporte da gente para dúvidas.",
+    en: "Our 5-day guide has a day-by-day plan, beaches, where to eat and how to get around, with our support for questions. In Portuguese.",
+    es: "Nuestra guía de 5 días trae la programación de cada día, playas, dónde comer y cómo moverte, con nuestro apoyo para dudas. En portugués.",
+  },
+  conhecerGuia: { pt: "Conhecer o roteiro", en: "See the guide", es: "Ver la guía" },
+  pagamentoUnico: { pt: "pagamento único", en: "one-time payment", es: "pago único" },
+
   // blog
   blog: { pt: "Blog", en: "Blog", es: "Blog" },
   blogTitulo: { pt: "Dicas de quem mora em Porto", en: "Tips from locals in Porto Seguro", es: "Consejos de quienes viven en Porto" },

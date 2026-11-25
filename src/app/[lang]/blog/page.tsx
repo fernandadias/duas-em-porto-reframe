@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { posts } from "@/content/blog";
+import { BannerGuia } from "@/components/BannerGuia";
 import { dataPost, minutosDeLeitura } from "@/components/Blog";
 import { Icone } from "@/components/Icone";
 import { d, ehIdioma, rota, type Idioma } from "@/lib/i18n";
@@ -76,6 +77,8 @@ export default async function PaginaBlog({ params }: PageProps<"/[lang]/blog">) 
           </li>
         ))}
       </ul>
+
+      <BannerGuia lang={lang} className="mt-12 md:mt-16" />
     </main>
   );
 }

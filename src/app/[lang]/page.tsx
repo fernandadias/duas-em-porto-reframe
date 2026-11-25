@@ -7,6 +7,7 @@ import { passeios } from "@/content/passeios";
 import { politicas } from "@/content/politicas";
 import { Catalogo } from "@/components/Catalogo";
 import { ChegadaHero } from "@/components/Chegada";
+import { BannerGuia } from "@/components/BannerGuia";
 import { Depoimentos } from "@/components/Depoimentos";
 import { SobreNos } from "@/components/SobreNos";
 import { Icone } from "@/components/Icone";
@@ -181,6 +182,11 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
       {/* Depoimentos */}
       <Depoimentos lang={lang} />
+
+      {/* Guia digital, para quem vai por conta própria */}
+      <div className="mx-auto max-w-6xl px-5 pt-20 md:px-8 md:pt-24">
+        <BannerGuia lang={lang} />
+      </div>
 
       {/* Dúvidas */}
       <section className="mx-auto max-w-3xl px-5 pt-20 md:px-8 md:pt-24">

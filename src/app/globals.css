@@ -129,6 +129,16 @@
   font-size: 1.25rem;
   line-height: 1.2;
 }
+/* Preço da oferta na página de produto digital: o número é o herói do bloco. */
+@utility t-preco-oferta {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 78%;
+  font-size: clamp(2.5rem, 2rem + 1.6vw, 3.25rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
 @utility t-preco-destaque {
   font-family: var(--font-display);
   font-weight: 800;

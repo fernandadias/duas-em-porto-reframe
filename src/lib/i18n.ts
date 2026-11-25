@@ -223,49 +223,6 @@ const dic = {
   },
   verPoliticas: { pt: "Ver políticas de cancelamento", en: "See cancellation policy", es: "Ver políticas de cancelación" },
 
-  // clarify: o que acontece depois do envio
-  depoisTitulo: { pt: "Depois que você envia", en: "After you send it", es: "Después de enviarlo" },
-  agoraTitulo: { pt: "Agora é com a gente", en: "Now it's on us", es: "Ahora nos toca a nosotras" },
-  passoResposta: {
-    pt: "Uma de nós responde {prazo} e confirma as vagas, o horário e o ponto de encontro.",
-    en: "One of us replies {prazo} and confirms availability, times and the meeting point.",
-    es: "Una de nosotras te responde {prazo} y confirma los lugares, el horario y el punto de encuentro.",
-  },
-  prazoReservado: { pt: "prazo e horário de atendimento", en: "response time and hours", es: "plazo y horario de atención" },
-  passoSinal: {
-    pt: "Você paga o sinal por Pix para {favorecido}. Com o comprovante, a vaga está garantida.",
-    en: "You pay the deposit by Pix to {favorecido}. Once we get the receipt, your spot is booked.",
-    es: "Pagás la seña por Pix a {favorecido}. Con el comprobante, tu lugar queda reservado.",
-  },
-  favorecidoReservado: { pt: "nome e CNPJ de quem recebe", en: "recipient's name and CNPJ", es: "nombre y CNPJ del titular" },
-  pixExplica: {
-    pt: "",
-    en: "Pix is Brazil's instant payment, made from a Brazilian bank or payment app. If you don't have one, tell us in the chat.",
-    es: "Pix es el pago instantáneo de Brasil, desde un banco o una app de pagos brasileña. Si no tenés, avisanos en el chat.",
-  },
-  passoDia: {
-    pt: "No dia, o restante vai direto para o guia: Pix, dinheiro, débito ou crédito.",
-    en: "On the day, you pay the balance directly to the guide: Pix, cash, debit or credit card.",
-    es: "El día del paseo, el resto se lo pagás al guía: Pix, efectivo, débito o crédito.",
-  },
-  cancelarTitulo: { pt: "Se precisar cancelar", en: "If you need to cancel", es: "Si tenés que cancelar" },
-  cancelar36: { pt: "Mais de 36h antes do embarque", en: "More than 36 hours before boarding", es: "Más de 36 h antes del embarque" },
-  cancelar36Valor: { pt: "100% de volta", en: "Full refund", es: "Reintegro del 100%" },
-  cancelar24: { pt: "Entre 36h e 24h antes", en: "Between 36 and 24 hours before", es: "Entre 36 y 24 h antes" },
-  cancelar24Valor: { pt: "50% de volta", en: "50% refund", es: "Reintegro del 50%" },
-  cancelarMenos: { pt: "Menos de 24h antes", en: "Less than 24 hours before", es: "Menos de 24 h antes" },
-  cancelarMenosValor: { pt: "Sem reembolso", en: "No refund", es: "Sin reintegro" },
-  cancelarSaude: {
-    pt: "Com atestado médico, 100% de volta em qualquer prazo.",
-    en: "With a medical certificate, full refund at any time.",
-    es: "Con certificado médico, te devolvemos todo en cualquier plazo.",
-  },
-  cancelarChuva: {
-    pt: "Chuva não cancela passeio. Barco só deixa de sair com aviso oficial da Marinha.",
-    en: "Rain doesn't cancel tours. Boats only stay in port with an official Navy notice.",
-    es: "La lluvia no cancela el paseo. El barco solo no sale con aviso oficial de la Marina.",
-  },
-
   // harden: depois do envio e desfazer
   enviadoTitulo: { pt: "Roteiro enviado", en: "Trip sent", es: "Viaje enviado" },
   enviadoTexto: {
@@ -332,37 +289,12 @@ const dic = {
   falarSobrePacotes: { pt: "Falar sobre roteiro personalizado", en: "Ask about a custom itinerary", es: "Consultar itinerario a medida" },
 
   // como funciona
-  passo1Titulo: { pt: "Escolha os passeios", en: "Pick your tours", es: "Elegí los paseos" },
-  passo1Texto: {
-    pt: "Diga quando chega, escolha as datas e quem vai. O valor aparece na hora.",
-    en: "Tell us when you arrive, choose the dates and who's going. The price shows up right away.",
-    es: "Contanos cuándo llegás, elegí las fechas y quiénes van. El precio aparece al instante.",
-  },
-  passo2Titulo: { pt: "Mande pelo WhatsApp", en: "Send it on WhatsApp", es: "Mandalo por WhatsApp" },
-  passo2Texto: {
-    pt: "Seu roteiro chega pronto para a gente, com datas, pessoas e valores.",
-    en: "Your trip reaches us ready, with dates, people and prices.",
-    es: "Tu viaje nos llega listo, con fechas, personas y precios.",
-  },
-  passo3Titulo: { pt: "Garanta com o sinal", en: "Secure it with a deposit", es: "Asegurá con la seña" },
-  passo3Texto: {
-    pt: "A gente confirma as vagas, você paga o sinal no Pix e o restante no dia, com o guia.",
-    en: "We confirm availability, you pay the deposit via Pix and the balance on the day, to the guide.",
-    es: "Confirmamos los lugares, pagás la seña por Pix y el resto el día del paseo, al guía.",
-  },
 
   // confiança e depoimentos
   depoimentosTitulo: {
     pt: "O que chega no nosso WhatsApp depois do passeio",
     en: "What lands in our WhatsApp after the tour",
     es: "Lo que nos llega al WhatsApp después del paseo",
-  },
-  verConversa: { pt: "Ver a conversa", en: "See the chat", es: "Ver la conversación" },
-  printsTitulo: { pt: "Os prints, do jeito que chegaram pra gente", en: "The screenshots, just as they reached us", es: "Las capturas, tal como nos llegaron" },
-  printsApoio: {
-    pt: "{n} conversas e stories. Toque para ampliar.",
-    en: "{n} chats and stories. Tap to enlarge.",
-    es: "{n} conversaciones e historias. Tocá para ampliar.",
   },
   printN: { pt: "Ver o print {i} de {n}", en: "See screenshot {i} of {n}", es: "Ver la captura {i} de {n}" },
   anteriores: { pt: "Anteriores", en: "Previous", es: "Anteriores" },
@@ -421,6 +353,16 @@ const dic = {
 
   // layout
   escolher: { pt: "Escolher", en: "Choose", es: "Elegir" },
+
+  comoFuncionamTitulo: { pt: "Como funcionam os passeios?", en: "How do the tours work?", es: "¿Cómo funcionan los paseos?" },
+
+  verCredencial: { pt: "Ver o certificado Cadastur maior", en: "See the Cadastur certificate larger", es: "Ver el certificado Cadastur más grande" },
+  credencialTitulo: { pt: "Certificado Cadastur", en: "Cadastur certificate", es: "Certificado Cadastur" },
+  credencialLegenda: {
+    pt: "Certificado de Guia de Turismo no Cadastur, o cadastro do Ministério do Turismo.",
+    en: "Tour guide certificate from Cadastur, Brazil's Ministry of Tourism registry.",
+    es: "Certificado de Guía de Turismo en Cadastur, el registro del Ministerio de Turismo de Brasil.",
+  },
 
   // blog
   blog: { pt: "Blog", en: "Blog", es: "Blog" },

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { config } from "@/content/config";
 import { dataCurta, diaMes, hojeISO, motivoIndisponivel, paraDate, somarDias } from "@/lib/datas";
 import { d, locais, rota, t, type Idioma } from "@/lib/i18n";
@@ -11,36 +11,14 @@ import { roteiro, useCarregado, useRoteiro } from "@/lib/roteiro";
 import { choques, linkWhats, montarMensagem } from "@/lib/whatsapp";
 import type { Estilo } from "@/content/tipos";
 import { corEstilo } from "./Estilo";
-import { Icone, type NomeIcone } from "./Icone";
+import { Icone } from "./Icone";
 import { BlocoChegada } from "./reserva-partes";
-import { Reservado } from "./Reservado";
 import { Aviso, CampoData, botao } from "./ui";
 
 function primeira(i: Item) {
   return datasDoItem(i)
     .map((x) => x.data)
     .sort()[0];
-}
-
-/** Troca {chave} do texto por um nó (o lugar reservado, por exemplo). */
-function comNo(texto: string, chave: string, no: ReactNode) {
-  const [antes, depois = ""] = texto.split(`{${chave}}`);
-  return (
-    <>
-      {antes}
-      {no}
-      {depois}
-    </>
-  );
-}
-
-function Passo({ icone, children }: { icone: NomeIcone; children: ReactNode }) {
-  return (
-    <li className="flex gap-3">
-      <Icone nome={icone} className="mt-1 w-4 shrink-0 text-tinta-3" />
-      <div className="min-w-0">{children}</div>
-    </li>
-  );
 }
 
 function Dia({ iso, lang, estilo }: { iso: string; lang: Idioma; estilo?: Estilo }) {
@@ -173,12 +151,6 @@ function lerEnvio(): string | null {
   }
 }
 
-const FAIXAS_CANCELAMENTO = [
-  ["cancelar36", "cancelar36Valor"],
-  ["cancelar24", "cancelar24Valor"],
-  ["cancelarMenos", "cancelarMenosValor"],
-] as const;
-
 export function RoteiroView({ lang }: { lang: Idioma }) {
   const estado = useRoteiro();
   const carregado = useCarregado();
@@ -306,19 +278,6 @@ export function RoteiroView({ lang }: { lang: Idioma }) {
       setVerMensagem(true);
     }
   }
-  const prazo = config.prazoResposta ? (
-    t(config.prazoResposta, lang)
-  ) : (
-    <Reservado className="font-semibold">{d("prazoReservado", lang)}</Reservado>
-  );
-  const favorecido = config.favorecidoPix ? (
-    <span className="font-semibold text-tinta">
-      {config.favorecidoPix.nome} ({config.favorecidoPix.documento})
-    </span>
-  ) : (
-    <Reservado className="font-semibold">{d("favorecidoReservado", lang)}</Reservado>
-  );
-
   return (
     <>
       {regiaoAviso}
@@ -502,36 +461,13 @@ export function RoteiroView({ lang }: { lang: Idioma }) {
             </div>
           </div>
 
-          <section aria-labelledby="depois-do-envio" className="t-apoio mt-4 rounded-[var(--radius-card)] border border-linha p-5">
-            <h2 id="depois-do-envio" className="t-rotulo">
-              {estaEnviado ? d("agoraTitulo", lang) : d("depoisTitulo", lang)}
-            </h2>
-            <ol className="mt-3 space-y-3 text-tinta-2">
-              <Passo icone="whatsapp">{comNo(d("passoResposta", lang), "prazo", prazo)}</Passo>
-              <Passo icone="wallet">
-                <p>{comNo(d("passoSinal", lang), "favorecido", favorecido)}</p>
-                {lang !== "pt" && <p className="mt-1">{d("pixExplica", lang)}</p>}
-              </Passo>
-              <Passo icone="calendar-days">{d("passoDia", lang)}</Passo>
-            </ol>
-
-            <h3 className="t-rotulo-p mt-5 border-t border-linha pt-4 font-semibold">{d("cancelarTitulo", lang)}</h3>
-            <dl className="mt-2 space-y-1.5">
-              {FAIXAS_CANCELAMENTO.map(([quando, quanto]) => (
-                <div key={quando} className="flex justify-between gap-4">
-                  <dt className="text-tinta-2">{d(quando, lang)}</dt>
-                  <dd className="shrink-0 text-right font-semibold text-tinta">{d(quanto, lang)}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="mt-3 text-tinta-2">
-              {d("cancelarSaude", lang)} {d("cancelarChuva", lang)}
-            </p>
-            <Link href={rota(lang, "/politicas")} className="mt-3 inline-flex items-center gap-1.5 font-semibold text-verde underline-offset-4 hover:underline">
-              {d("verPoliticas", lang)}
-              <Icone nome="arrow-right" className="text-xs" />
-            </Link>
-          </section>
+          <Link
+            href={rota(lang, "/politicas")}
+            className="t-apoio mt-4 inline-flex items-center gap-1.5 font-semibold text-verde underline-offset-4 hover:underline"
+          >
+            {d("verPoliticas", lang)}
+            <Icone nome="arrow-right" className="text-xs" />
+          </Link>
 
           <div className="fixed inset-x-0 bottom-0 z-30 border-t border-linha bg-papel/95 px-5 py-3 backdrop-blur-md lg:hidden">
             <div className="flex items-center justify-between gap-4">

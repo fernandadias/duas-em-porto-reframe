@@ -52,7 +52,6 @@ Versão 1, 25/11/2026. Protótipo sem backend: o roteiro fica guardado no navega
 **Reservar agora e roteiro**
 - "Reservar agora" manda só aquele passeio direto para o WhatsApp.
 - "Adicionar ao roteiro" junta tudo, e o roteiro manda tudo numa mensagem só, no idioma da pessoa.
-- Ao lado do resumo, o roteiro explica o que acontece depois do envio (quem responde, o Pix do sinal, o restante no dia) e resume o cancelamento: mais de 36h antes, 100% de volta; entre 36h e 24h, 50%; menos de 24h, sem reembolso; com atestado, 100% em qualquer prazo.
 - Depois do envio, o roteiro mostra "Roteiro enviado", com "Copiar mensagem" para quando o WhatsApp não abre. Se a pessoa muda alguma coisa depois, o site pede para mandar de novo. Trocar de idioma não conta como mudança.
 - Remover um passeio ou limpar o roteiro não pede confirmação: aparece "Desfazer" por 7 segundos.
 
@@ -88,16 +87,16 @@ Versão 1, 25/11/2026. Protótipo sem backend: o roteiro fica guardado no navega
 12. **Categorias:** conferir em que categorias cada passeio entra.
 13. **Fotos:** muitas são do WhatsApp, com marca d'água e resolução baixa. Para a versão final, valem fotos originais.
 14. **Redes sociais:** os posts do blog linkam o Instagram `instagram.com/duasemporto` e o YouTube `@duasemporto`, mas o post de barcos cita "@duasemportoseguro". Qual é o certo? Com isso confirmado, os dois entram no rodapé (`config.instagram`).
-15. **Quem somos:** nomes (Carla e Laura), história, missão e foto saíram da seção "Quem Somos Nós afinal?" da página do roteiro de 5 dias. Falta a frase de cada uma (o passeio preferido, o que não pode faltar em Porto), que segue em lugar reservado (`src/content/sobre.ts`). Confirmar se os 8.573 clientes, número de 2024, ainda valem, e se as duas mulheres da foto nova do hero são elas (aí a foto ganha descrição com o nome delas).
+15. **Quem somos:** nomes (Carla e Laura), história, missão e foto saíram da seção "Quem Somos Nós afinal?" da página do roteiro de 5 dias. **As frases de cada uma são simuladas por mim**, para a validação: trocar pelas delas (`src/content/sobre.ts`). Confirmar se os 8.573 clientes, número de 2024, ainda valem, e se as duas mulheres da foto nova do hero são elas (aí a foto ganha descrição com o nome delas).
 16. **Texto novo na voz delas:** o hero e o "quem somos" dizem que elas acompanham pelo WhatsApp do primeiro oi até o "bom passeio" no embarque, e que confirmam o horário de busca no hotel. Tirei isso dos prints, mas elas precisam confirmar que é assim com todo cliente.
-17. **Depoimentos:** usei 5 citações dos prints que elas já publicam, só com o primeiro nome e com as abreviações escritas por extenso. Confirmar se pode, e se preferem outras citações (`src/content/depoimentos.ts`). Embaixo das citações, uma faixa mostra os 24 prints que já estão no site atual (conversas, comentários e stories); qualquer um sai tirando o arquivo de `public/img/depoimentos/` e o tamanho dele da lista.
-18. **Atendimento:** quem responde o WhatsApp (as duas ou uma atendente)? Em quanto tempo, e em que horário? O roteiro diz "Uma de nós responde" e deixa o prazo em lugar reservado (`config.prazoResposta`).
-19. **Pix do sinal:** nome e CNPJ (ou CPF) de quem recebe, para a pessoa conferir antes de pagar (`config.favorecidoPix`).
-20. **Turista estrangeiro:** como paga o sinal sem conta no Brasil? As políticas dizem "Pix ou transferência" em "Como funciona a reserva" e "apenas via Pix" em "Formas de pagamento". Em inglês e espanhol, o roteiro explica o que é Pix e pede para avisar no chat.
-21. **Barco cancelado pela Marinha:** o sinal volta ou a reserva é remarcada? As políticas não dizem.
-22. **Bandeiras:** o espanhol usa a bandeira da Argentina e o inglês, a dos Estados Unidos. Confirmar.
-23. **Preços nos posts:** o do Recife de Fora cita os valores de julho e o da Fazenda Mãe Tereza mostra o cardápio de 2023. Manter, atualizar ou tirar? O card do passeio ao lado já mostra o preço da tabela.
-24. **Blog revisado:** conferir a revisão leve e os resumos que escrevi.
+17. **Depoimentos:** a home mostra uma frase de cliente (a da Mariana) e o carrossel com os 24 prints que já estão no site atual. Confirmar se pode usar o primeiro nome dela, ou se preferem outra frase: as outras 4 continuam em `src/content/depoimentos.ts`, prontas para trocar. Para tirar um print, é só apagar o arquivo de `public/img/depoimentos/` e a medida dele da lista.
+18. **Turista estrangeiro:** como paga o sinal sem conta no Brasil? As políticas dizem "Pix ou transferência" em "Como funciona a reserva" e "apenas via Pix" em "Formas de pagamento".
+19. **Barco cancelado pela Marinha:** o sinal volta ou a reserva é remarcada? As políticas não dizem.
+20. **Bandeiras:** o espanhol usa a bandeira da Argentina e o inglês, a dos Estados Unidos. Confirmar.
+21. **Preços nos posts:** o do Recife de Fora cita os valores de julho e o da Fazenda Mãe Tereza mostra o cardápio de 2023. Manter, atualizar ou tirar? O card do passeio ao lado já mostra o preço da tabela.
+22. **Blog revisado:** conferir a revisão leve e os resumos que escrevi.
+23. **Cadastur vencido:** o certificado que aparece no site (bloco das duas e rodapé) vale de 29/07/2024 a 29/07/2026. Precisa do renovado.
+24. **Como funcionam os passeios:** os 5 passos vieram da imagem da página home-2 e viraram texto, nos três idiomas (`src/content/como-funciona.ts`). Conferir, principalmente o horário de busca (7h30 a 8h30) e o parcelamento em até 6x.
 
 ## Para a versão com Sanity
 

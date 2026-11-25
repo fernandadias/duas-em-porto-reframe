@@ -77,7 +77,8 @@
   }
   p,
   li,
-  figcaption {
+  figcaption,
+  blockquote {
     text-wrap: pretty;
   }
   :focus-visible {

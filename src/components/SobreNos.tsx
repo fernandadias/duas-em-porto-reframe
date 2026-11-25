@@ -1,9 +1,9 @@
 import Image from "next/image";
-import { config } from "@/content/config";
 import { sobre } from "@/content/sobre";
 import { d, t, type Idioma } from "@/lib/i18n";
 import { linkWhatsSimples } from "@/lib/whatsapp";
 import { botao } from "./estilos";
+import { Credencial } from "./Credencial";
 import { Icone } from "./Icone";
 import { Reservado } from "./Reservado";
 
@@ -58,7 +58,7 @@ export function SobreNos({ lang }: { lang: Idioma }) {
           </div>
 
           <div className="mt-8 flex items-start gap-4">
-            <Image src={config.cadastur} alt="Certificado Cadastur" width={300} height={214} className="h-14 w-auto shrink-0 rounded-lg border border-linha bg-white p-1" />
+            <Credencial lang={lang} className="h-14" />
             <p className="t-apoio max-w-[60ch] text-tinta-2">{d("sobreConfianca", lang, { parceiros })}</p>
           </div>
 

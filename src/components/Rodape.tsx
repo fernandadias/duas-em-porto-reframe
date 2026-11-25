@@ -3,6 +3,7 @@ import Link from "next/link";
 import { config } from "@/content/config";
 import { d, rota, type Idioma } from "@/lib/i18n";
 import { linkWhatsSimples } from "@/lib/whatsapp";
+import { Credencial } from "./Credencial";
 import { Icone } from "./Icone";
 
 /** Assinatura manuscrita da Nanda (vetor). Herda a cor via currentColor. */
@@ -58,7 +59,7 @@ export function Rodape({ lang }: { lang: Idioma }) {
             {config.whatsappExibicao}
           </a>
           <div className="flex items-center gap-3">
-            <Image src={config.cadastur} alt="Certificado Cadastur" width={300} height={214} className="h-12 w-auto rounded-md bg-white p-1" />
+            <Credencial lang={lang} className="h-12 border-transparent" />
             <p className="t-meta tracking-[0.01em] text-white/75">{d("confianca1", lang)}</p>
           </div>
         </div>

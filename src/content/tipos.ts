@@ -198,3 +198,16 @@ export type Post = {
   urlAntiga: string;
   corpo: BlocoPost[];
 };
+
+/** Passo do "Como funcionam os passeios?" da home. No Sanity: lista ordenável dentro da home. */
+export type PassoComoFunciona = {
+  id: string;
+  /** Nome do ícone (FontAwesome) em components/Icone.tsx. */
+  icone: string;
+  titulo: Texto;
+  /** A frase de destaque logo abaixo do título. */
+  resumo: Texto;
+  itens: Lista;
+  /** Itens com número (1, 2, 3...), quando são etapas em ordem. */
+  numerado?: boolean;
+};

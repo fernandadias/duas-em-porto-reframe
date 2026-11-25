@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { comoFunciona } from "@/content/como-funciona";
 import { pacotes } from "@/content/pacotes";
 import { passeios } from "@/content/passeios";
 import { politicas } from "@/content/politicas";
@@ -81,11 +82,6 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!ehIdioma(lang)) notFound();
 
-  const passos = [
-    { n: 1, titulo: d("passo1Titulo", lang), texto: d("passo1Texto", lang), icone: "calendar-days" },
-    { n: 2, titulo: d("passo2Titulo", lang), texto: d("passo2Texto", lang), icone: "whatsapp" },
-    { n: 3, titulo: d("passo3Titulo", lang), texto: d("passo3Texto", lang), icone: "wallet" },
-  ];
   const duvidas = ["reserva", "cancelamento", "criancas", "chuva"].map((id) => politicas.find((p) => p.id === id)!).filter(Boolean);
 
   return (
@@ -150,16 +146,31 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
       {/* Como funciona */}
       <section id="como-funciona" className="mx-auto max-w-6xl scroll-mt-20 px-5 pt-20 md:px-8 md:pt-24">
-        <Titulo titulo={d("comoFunciona", lang)} />
-        <ol className="mt-8 grid gap-5 md:grid-cols-3">
-          {passos.map((p) => (
-            <li key={p.n} className="relative rounded-[var(--radius-card)] bg-areia p-6">
-              <div className="flex items-center gap-3">
-                <span className="numeros t-rotulo grid h-9 w-9 place-items-center rounded-full bg-verde text-white">{p.n}</span>
-                <Icone nome={p.icone} className="text-lg text-tinta-3" />
+        <Titulo titulo={d("comoFuncionamTitulo", lang)} />
+        {/* No desktop, os 5 passos ficam numa linha, cada um com um fio em cima, como trechos de uma trilha. */}
+        <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6">
+          {comoFunciona.map((p) => (
+            <li key={p.id} className="lg:border-t-2 lg:border-ambar lg:pt-5">
+              <div className="min-w-0">
+                <h3 className="t-card flex items-center gap-2.5">
+                  <Icone nome={p.icone} className="w-5 shrink-0 text-[1.05rem] text-ambar-escuro" />
+                  {t(p.titulo, lang)}
+                </h3>
+                <p className="t-rotulo-p mt-1 text-tinta">{t(p.resumo, lang)}</p>
+                {p.numerado ? (
+                  <ol className="t-apoio mt-3 list-decimal space-y-1.5 pl-4 text-tinta-2 marker:font-semibold marker:text-tinta-3">
+                    {tl(p.itens, lang).map((x) => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ol>
+                ) : (
+                  <div className="t-apoio mt-3 space-y-1.5 text-tinta-2">
+                    {tl(p.itens, lang).map((x) => (
+                      <p key={x}>{x}</p>
+                    ))}
+                  </div>
+                )}
               </div>
-              <h3 className="t-card mt-4">{p.titulo}</h3>
-              <p className="t-apoio mt-1.5 text-tinta-2">{p.texto}</p>
             </li>
           ))}
         </ol>

@@ -1,4 +1,5 @@
 // Configuração geral do site. No Sanity vira um documento único ("singleton").
+import type { Texto } from "./tipos";
 
 export const config = {
   /** Número que recebe o roteiro, só dígitos com DDI. */
@@ -23,4 +24,14 @@ export const config = {
   /** Redes sociais: o site atual não linka nenhuma. Preencher quando elas passarem. */
   instagram: null as string | null,
   cadastur: "/img/pacotes/03.jpg",
+
+  /**
+   * Em quanto tempo elas respondem no WhatsApp, e em que horário.
+   * Ex.: { pt: "em até 1 hora, das 8h às 20h", en: "...", es: "..." }.
+   * A CONFIRMAR: enquanto for null, o roteiro mostra o lugar reservado.
+   */
+  prazoResposta: null as Texto | null,
+
+  /** Quem recebe o Pix do sinal. A CONFIRMAR: enquanto for null, o roteiro mostra o lugar reservado. */
+  favorecidoPix: null as { nome: string; documento: string } | null,
 } as const;

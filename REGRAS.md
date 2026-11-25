@@ -52,6 +52,9 @@ Versão 1, 25/11/2026. Protótipo sem backend: o roteiro fica guardado no navega
 **Reservar agora e roteiro**
 - "Reservar agora" manda só aquele passeio direto para o WhatsApp.
 - "Adicionar ao roteiro" junta tudo, e o roteiro manda tudo numa mensagem só, no idioma da pessoa.
+- Ao lado do resumo, o roteiro explica o que acontece depois do envio (quem responde, o Pix do sinal, o restante no dia) e resume o cancelamento: mais de 36h antes, 100% de volta; entre 36h e 24h, 50%; menos de 24h, sem reembolso; com atestado, 100% em qualquer prazo.
+- Depois do envio, o roteiro mostra "Roteiro enviado", com "Copiar mensagem" para quando o WhatsApp não abre. Se a pessoa muda alguma coisa depois, o site pede para mandar de novo. Trocar de idioma não conta como mudança.
+- Remover um passeio ou limpar o roteiro não pede confirmação: aparece "Desfazer" por 7 segundos.
 
 **Categorias**
 - Dois filtros em vez de uma lista só:
@@ -80,6 +83,10 @@ Versão 1, 25/11/2026. Protótipo sem backend: o roteiro fica guardado no navega
 15. **Quem somos:** nome de cada uma, uma frase de cada (o passeio preferido, o que não pode faltar em Porto) e uma foto das duas juntas, de preferência num passeio. O site mostra o lugar reservado até chegar (`src/content/sobre.ts`). O print 11 dos depoimentos tem uma foto de duas mulheres rindo: se forem elas, serve.
 16. **Texto novo na voz delas:** o hero e o "quem somos" dizem que elas acompanham pelo WhatsApp do primeiro oi até o "bom passeio" no embarque, e que confirmam o horário de busca no hotel. Tirei isso dos prints, mas elas precisam confirmar que é assim com todo cliente.
 17. **Depoimentos:** usei 5 citações dos prints que elas já publicam, só com o primeiro nome e com as abreviações escritas por extenso. Confirmar se pode, e se preferem outras citações (`src/content/depoimentos.ts`).
+18. **Atendimento:** quem responde o WhatsApp (as duas ou uma atendente)? Em quanto tempo, e em que horário? O roteiro diz "Uma de nós responde" e deixa o prazo em lugar reservado (`config.prazoResposta`).
+19. **Pix do sinal:** nome e CNPJ (ou CPF) de quem recebe, para a pessoa conferir antes de pagar (`config.favorecidoPix`).
+20. **Turista estrangeiro:** como paga o sinal sem conta no Brasil? As políticas dizem "Pix ou transferência" em "Como funciona a reserva" e "apenas via Pix" em "Formas de pagamento". Em inglês e espanhol, o roteiro explica o que é Pix e pede para avisar no chat.
+21. **Barco cancelado pela Marinha:** o sinal volta ou a reserva é remarcada? As políticas não dizem.
 
 ## Para a versão com Sanity
 

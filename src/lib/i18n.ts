@@ -184,7 +184,6 @@ const dic = {
   editar: { pt: "Editar", en: "Edit", es: "Editar" },
   remover: { pt: "Remover", en: "Remove", es: "Quitar" },
   limparRoteiro: { pt: "Limpar roteiro", en: "Clear trip", es: "Vaciar viaje" },
-  confirmaLimpar: { pt: "Tirar todos os passeios do roteiro?", en: "Remove all tours from your trip?", es: "¿Sacar todos los paseos del viaje?" },
   enviarWhats: { pt: "Enviar roteiro pelo WhatsApp", en: "Send my trip on WhatsApp", es: "Enviar mi viaje por WhatsApp" },
   previaMensagem: { pt: "Ver a mensagem que vai", en: "Preview the message", es: "Ver el mensaje" },
   resumo: { pt: "Resumo", en: "Summary", es: "Resumen" },
@@ -222,13 +221,74 @@ const dic = {
     en: "{n} with price to be confirmed on WhatsApp",
     es: "{n} con precio a confirmar por WhatsApp",
   },
-  comoPagar: { pt: "Como pagar", en: "How to pay", es: "Cómo pagar" },
-  comoPagarTexto: {
-    pt: "O sinal é só via Pix. O restante você paga no dia, direto com o guia: Pix, dinheiro, débito ou crédito.",
-    en: "The deposit is Pix only. You pay the balance on the day, directly to the guide: Pix, cash, debit or credit card.",
-    es: "La seña es solo por Pix. El resto lo pagás el día del paseo, directo al guía: Pix, efectivo, débito o crédito.",
-  },
   verPoliticas: { pt: "Ver políticas de cancelamento", en: "See cancellation policy", es: "Ver políticas de cancelación" },
+
+  // clarify: o que acontece depois do envio
+  depoisTitulo: { pt: "Depois que você envia", en: "After you send it", es: "Después de enviarlo" },
+  agoraTitulo: { pt: "Agora é com a gente", en: "Now it's on us", es: "Ahora nos toca a nosotras" },
+  passoResposta: {
+    pt: "Uma de nós responde {prazo} e confirma as vagas, o horário e o ponto de encontro.",
+    en: "One of us replies {prazo} and confirms availability, times and the meeting point.",
+    es: "Una de nosotras te responde {prazo} y confirma los lugares, el horario y el punto de encuentro.",
+  },
+  prazoReservado: { pt: "prazo e horário de atendimento", en: "response time and hours", es: "plazo y horario de atención" },
+  passoSinal: {
+    pt: "Você paga o sinal por Pix para {favorecido}. Com o comprovante, a vaga está garantida.",
+    en: "You pay the deposit by Pix to {favorecido}. Once we get the receipt, your spot is booked.",
+    es: "Pagás la seña por Pix a {favorecido}. Con el comprobante, tu lugar queda reservado.",
+  },
+  favorecidoReservado: { pt: "nome e CNPJ de quem recebe", en: "recipient's name and CNPJ", es: "nombre y CNPJ del titular" },
+  pixExplica: {
+    pt: "",
+    en: "Pix is Brazil's instant payment, made from a Brazilian bank or payment app. If you don't have one, tell us in the chat.",
+    es: "Pix es el pago instantáneo de Brasil, desde un banco o una app de pagos brasileña. Si no tenés, avisanos en el chat.",
+  },
+  passoDia: {
+    pt: "No dia, o restante vai direto para o guia: Pix, dinheiro, débito ou crédito.",
+    en: "On the day, you pay the balance directly to the guide: Pix, cash, debit or credit card.",
+    es: "El día del paseo, el resto se lo pagás al guía: Pix, efectivo, débito o crédito.",
+  },
+  cancelarTitulo: { pt: "Se precisar cancelar", en: "If you need to cancel", es: "Si tenés que cancelar" },
+  cancelar36: { pt: "Mais de 36h antes do embarque", en: "More than 36 hours before boarding", es: "Más de 36 h antes del embarque" },
+  cancelar36Valor: { pt: "100% de volta", en: "Full refund", es: "Reintegro del 100%" },
+  cancelar24: { pt: "Entre 36h e 24h antes", en: "Between 36 and 24 hours before", es: "Entre 36 y 24 h antes" },
+  cancelar24Valor: { pt: "50% de volta", en: "50% refund", es: "Reintegro del 50%" },
+  cancelarMenos: { pt: "Menos de 24h antes", en: "Less than 24 hours before", es: "Menos de 24 h antes" },
+  cancelarMenosValor: { pt: "Sem reembolso", en: "No refund", es: "Sin reintegro" },
+  cancelarSaude: {
+    pt: "Com atestado médico, 100% de volta em qualquer prazo.",
+    en: "With a medical certificate, full refund at any time.",
+    es: "Con certificado médico, te devolvemos todo en cualquier plazo.",
+  },
+  cancelarChuva: {
+    pt: "Chuva não cancela passeio. Barco só deixa de sair com aviso oficial da Marinha.",
+    en: "Rain doesn't cancel tours. Boats only stay in port with an official Navy notice.",
+    es: "La lluvia no cancela el paseo. El barco solo no sale con aviso oficial de la Marina.",
+  },
+
+  // harden: depois do envio e desfazer
+  enviadoTitulo: { pt: "Roteiro enviado", en: "Trip sent", es: "Viaje enviado" },
+  enviadoTexto: {
+    pt: "Se o WhatsApp não abriu, copie a mensagem e mande para {numero}.",
+    en: "If WhatsApp didn't open, copy the message and send it to {numero}.",
+    es: "Si WhatsApp no se abrió, copiá el mensaje y mandalo al {numero}.",
+  },
+  copiarMensagem: { pt: "Copiar mensagem", en: "Copy message", es: "Copiar mensaje" },
+  mensagemCopiada: { pt: "Mensagem copiada", en: "Message copied", es: "Mensaje copiado" },
+  copiaFalhou: {
+    pt: "Não deu para copiar. A mensagem está aberta logo abaixo para você selecionar.",
+    en: "Couldn't copy. The message is open below so you can select it.",
+    es: "No se pudo copiar. El mensaje está abierto abajo para que lo selecciones.",
+  },
+  abrirDeNovo: { pt: "Abrir o WhatsApp de novo", en: "Open WhatsApp again", es: "Abrir WhatsApp de nuevo" },
+  mudouDepois: {
+    pt: "Você mudou o roteiro depois de enviar. Mande de novo para a gente ver a versão nova.",
+    en: "You changed your trip after sending it. Send it again so we see the latest version.",
+    es: "Cambiaste el viaje después de enviarlo. Mandalo de nuevo para que veamos la versión nueva.",
+  },
+  saiuDoRoteiro: { pt: "{nome} saiu do roteiro.", en: "{nome} removed from your trip.", es: "{nome} salió de tu viaje." },
+  roteiroLimpo: { pt: "Todos os passeios saíram do roteiro.", en: "All tours removed from your trip.", es: "Se sacaron todos los paseos del viaje." },
+  desfazer: { pt: "Desfazer", en: "Undo", es: "Deshacer" },
 
   // pacotes
   pacotesTitulo: { pt: "Pacotes promocionais", en: "Special packages", es: "Paquetes promocionales" },

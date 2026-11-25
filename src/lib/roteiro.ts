@@ -95,6 +95,12 @@ export const roteiro = {
     const e = ler();
     gravar({ ...e, itens: [] });
   },
+  /** Desfaz um remover ou um limpar: devolve os itens que não estão mais lá. */
+  devolver(itens: Item[]) {
+    const e = ler();
+    const ids = new Set(e.itens.map((i) => i.id));
+    gravar({ ...e, itens: [...e.itens, ...itens.filter((i) => !ids.has(i.id))] });
+  },
 };
 
 export function novoId(): string {

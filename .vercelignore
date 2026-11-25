@@ -1,0 +1,4 @@
+# Não sobe para a Vercel: chaves locais e ferramentas de desenvolvimento.
+.env*
+.claude
+.impeccable

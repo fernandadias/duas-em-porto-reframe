@@ -339,6 +339,9 @@ const dic = {
     es: "Paseos en Porto Seguro, Bahía, con precio justo, seguridad y apoyo durante todo el viaje.",
   },
   direitos: { pt: "Todos os direitos reservados.", en: "All rights reserved.", es: "Todos los derechos reservados." },
+
+  // layout
+  escolher: { pt: "Escolher", en: "Choose", es: "Elegir" },
 } satisfies Record<string, Texto>;
 
 export type ChaveDic = keyof typeof dic;

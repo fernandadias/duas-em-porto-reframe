@@ -11,25 +11,97 @@ import { roteiro, useCarregado, useRoteiro } from "@/lib/roteiro";
 import { Icone } from "./Icone";
 import { Aviso, CampoData, Contador, botao } from "./ui";
 
-export function Passo({ n, titulo, children, extra }: { n: number; titulo: string; children: React.ReactNode; extra?: React.ReactNode }) {
+/**
+ * Passo do painel de reserva. O controle curto (data) fica em `extra`, na
+ * mesma linha do título; listas (pessoas, adicionais) vão em `children`.
+ * Passo resolvido troca o número por um check.
+ */
+export function Passo({
+  n,
+  titulo,
+  children,
+  extra,
+  feito = false,
+  erro,
+}: {
+  n: number;
+  titulo: string;
+  children?: React.ReactNode;
+  extra?: React.ReactNode;
+  feito?: boolean;
+  erro?: string;
+}) {
   return (
-    <section className="border-t border-linha px-5 py-4">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <h3 className="t-rotulo flex items-center gap-2.5">
-          <span className="numeros t-meta grid h-6 w-6 place-items-center rounded-full bg-areia-2 font-semibold text-tinta">{n}</span>
+    <section className="border-t border-linha px-5 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <h3 className="t-rotulo flex min-w-0 items-center gap-2.5">
+          <span
+            className={`numeros t-meta grid h-6 w-6 shrink-0 place-items-center rounded-full font-semibold transition-colors ${
+              feito ? "bg-verde text-white" : "bg-areia-2 text-tinta"
+            }`}
+          >
+            {feito ? (
+              <>
+                <Icone nome="check" className="text-[0.625rem]" />
+                <span className="sr-only">{n}</span>
+              </>
+            ) : (
+              n
+            )}
+          </span>
           {titulo}
         </h3>
         {extra}
       </div>
-      {children}
+      {erro && <p className="t-meta mt-1.5 font-semibold text-alerta">{erro}</p>}
+      {children && <div className="mt-3">{children}</div>}
     </section>
   );
 }
 
-/** Pergunta a chegada se ainda não tem; se já tem, mostra e deixa alterar. */
-export function BlocoChegada({ lang, erro, rotuloVisivel = true }: { lang: Idioma; erro?: string; rotuloVisivel?: boolean }) {
+/** Lugar da pílula de data enquanto o roteiro do navegador não carregou (a data depende dele). */
+export function EsperaPilula() {
+  return <span aria-hidden="true" className="block h-11 w-32" />;
+}
+
+/**
+ * Pergunta a chegada se ainda não tem; se já tem, mostra e deixa alterar.
+ * Com `n`, vira o passo do painel de reserva: título e data na mesma linha,
+ * calendário por cima.
+ */
+export function BlocoChegada({ lang, erro, rotuloVisivel = true, n }: { lang: Idioma; erro?: string; rotuloVisivel?: boolean; n?: number }) {
   const { chegada } = useRoteiro();
+  const carregado = useCarregado();
   const [editando, setEditando] = useState(false);
+  if (n !== undefined)
+    return (
+      <Passo
+        n={n}
+        titulo={d("chegada", lang)}
+        feito={carregado && !!chegada}
+        erro={erro}
+        extra={
+          carregado ? (
+            <CampoData
+              lang={lang}
+              modo="flutuante"
+              gatilho="pilula"
+              alinhar="fim"
+              rotulo={d("quandoChega", lang)}
+              icone="plane-arrival"
+              valor={chegada}
+              aoEscolher={(iso) => roteiro.definirChegada(iso)}
+              min={hojeISO()}
+              inicio={chegada}
+              legenda={d("chegadaAjuda", lang)}
+              erro={erro}
+            />
+          ) : (
+            <EsperaPilula />
+          )
+        }
+      />
+    );
   if (chegada && !editando)
     return (
       <div className="flex items-center justify-between gap-3 rounded-2xl bg-areia px-4 py-3">
@@ -66,13 +138,13 @@ export function BlocoChegada({ lang, erro, rotuloVisivel = true }: { lang: Idiom
 
 export function LinhaFaixa({ f, valor, aoMudar, lang, max }: { f: Faixa; valor: number; aoMudar: (n: number) => void; lang: Idioma; max?: number }) {
   return (
-    <div className="flex items-center justify-between gap-3 py-2">
+    <div className="flex items-center justify-between gap-3 py-1.5 first:pt-0 last:pb-0">
       <div className="min-w-0">
         <p className="t-rotulo">{t(f.rotulo, lang)}</p>
         <p className="t-meta mt-0.5 text-tinta-2">
           {f.detalhe && <span>{t(f.detalhe, lang)} · </span>}
-          <span className="numeros font-semibold text-tinta">{f.preco === 0 ? d("gratis", lang) : brl(f.preco)}</span>
-          {f.precoDe && <span className="numeros ml-1 text-tinta-2 line-through">{brl(f.precoDe)}</span>}
+          <span className="numeros whitespace-nowrap font-semibold text-tinta">{f.preco === 0 ? d("gratis", lang) : brl(f.preco)}</span>
+          {f.precoDe && <span className="numeros ml-1 whitespace-nowrap text-tinta-2 line-through">{brl(f.precoDe)}</span>}
         </p>
       </div>
       <Contador valor={valor} aoMudar={aoMudar} max={f.max ?? max ?? 20} rotulo={t(f.rotulo, lang)} />

@@ -6,15 +6,15 @@
 - [x] **Bandeiras na troca de idioma** (`src/components/Cabecalho.tsx`, `TrocaIdioma`). SVG do `country-flag-icons` (MIT). A confirmar: espanhol com a bandeira da Argentina e inglês com a dos Estados Unidos.
 - [x] **Português como padrão.** O `src/proxy.ts` mandava para o idioma do navegador; agora quem chega sem idioma na URL abre sempre em `/pt`.
 - [x] **Cabeçalho maior no topo e menor depois da rolagem, na web.** Dar mais destaque às cores do cabeçalho e à logo. A partir de 1024 px: no topo, faixa de 8 px, barra de 104 px e logo de 64 px; depois de rolar 96 px, volta a 3, 64 e 36 px. No celular fica compacto. A confirmar: os tamanhos.
-- [ ] **Tirar as sombras** (`shadow-card`, `shadow-flutua` e as sombras dos balões), porque têm cara de IA.
+- [x] **Tirar as sombras** (`shadow-card`, `shadow-flutua` e as sombras dos balões), porque têm cara de IA. Cards, balões, painéis e menus separados por borda; os tokens de sombra saíram do `globals.css`.
 - [x] **Hero com a foto nova:** `public/img/hero.png` (1672 x 724, 1,7 MB). Otimizar antes de usar. Virou `public/img/hero.jpg` (153 KB); o png saiu do `public/`. Texto branco com 5,2:1 ou mais de 360 a 1920 px, nos três idiomas.
 
 ## Plano do critique (Impeccable, 25/11/2026)
 
 - [x] `/impeccable bolder`: bloco das duas, depoimentos em balão, hero na voz delas
 - [x] `/impeccable typeset`: Archivo condensada nos títulos, Commissioner no texto, sem micro-rótulos em caixa alta
-- [ ] `/impeccable colorize`: arco-íris como cor por estilo (card, calendário, roteiro); turquesa e cinza dos rótulos pequenos com 4,5:1
+- [x] `/impeccable colorize`: arco-íris como cor por estilo (card, calendário, roteiro); turquesa e cinza dos rótulos pequenos com 4,5:1
 - [ ] `/impeccable layout`: painel de reserva no desktop sem scroll interno (calendário em popover, resumo e botões fixos); botão do WhatsApp sem quebrar a 390 px
-- [ ] `/impeccable clarify`: momento do sinal (quem responde, em quanto tempo, nome e CNPJ do Pix, regra do sinal ao lado), Pix explicado em EN e ES
-- [ ] `/impeccable harden`: tela de "roteiro enviado" com "Copiar mensagem"; rótulo órfão no adicional de crocs; foco preso na folha do calendário
+- [x] `/impeccable clarify`: momento do sinal (quem responde, em quanto tempo, nome e CNPJ do Pix, regra do sinal ao lado), Pix explicado em EN e ES
+- [ ] `/impeccable harden`: tela de "roteiro enviado" com "Copiar mensagem" (feito, com Desfazer ao remover); rótulo órfão no adicional de crocs; foco preso na folha do calendário
 - [ ] `/impeccable polish`: passada final

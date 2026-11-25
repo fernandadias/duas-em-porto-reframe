@@ -5,13 +5,7 @@ import { d, t, type Idioma } from "@/lib/i18n";
 import { linkWhatsSimples } from "@/lib/whatsapp";
 import { botao } from "./estilos";
 import { Icone } from "./Icone";
-
-/** Marca visível de conteúdo que falta das clientes. */
-function Reservado({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return (
-    <span className={`rounded-md border border-dashed border-ambar/70 bg-ambar-claro px-2 py-0.5 text-ambar-escuro ${className}`}>{children}</span>
-  );
-}
+import { Reservado } from "./Reservado";
 
 export function SobreNos({ lang }: { lang: Idioma }) {
   const parceiros = new Intl.ListFormat(lang, { type: "conjunction" }).format(sobre.parceiros);
@@ -64,7 +58,7 @@ export function SobreNos({ lang }: { lang: Idioma }) {
           </div>
 
           <div className="mt-8 flex items-start gap-4">
-            <Image src={config.cadastur} alt="Certificado Cadastur" width={300} height={214} className="h-14 w-auto shrink-0 rounded-lg bg-white p-1 shadow-card" />
+            <Image src={config.cadastur} alt="Certificado Cadastur" width={300} height={214} className="h-14 w-auto shrink-0 rounded-lg border border-linha bg-white p-1" />
             <p className="t-apoio max-w-[60ch] text-tinta-2">{d("sobreConfianca", lang, { parceiros })}</p>
           </div>
 

@@ -80,13 +80,14 @@ Versão 1, 25/11/2026. Protótipo sem backend: o roteiro fica guardado no navega
 12. **Categorias:** conferir em que categorias cada passeio entra.
 13. **Fotos:** muitas são do WhatsApp, com marca d'água e resolução baixa. Para a versão final, valem fotos originais.
 14. **Redes sociais:** o site atual não linka nenhuma. Se quiserem Instagram no rodapé, preciso do endereço.
-15. **Quem somos:** nome de cada uma, uma frase de cada (o passeio preferido, o que não pode faltar em Porto) e uma foto das duas juntas, de preferência num passeio. O site mostra o lugar reservado até chegar (`src/content/sobre.ts`). O print 11 dos depoimentos tem uma foto de duas mulheres rindo: se forem elas, serve.
+15. **Quem somos:** nomes (Carla e Laura), história, missão e foto saíram da seção "Quem Somos Nós afinal?" da página do roteiro de 5 dias. Falta a frase de cada uma (o passeio preferido, o que não pode faltar em Porto), que segue em lugar reservado (`src/content/sobre.ts`). Confirmar se os 8.573 clientes, número de 2024, ainda valem, e se as duas mulheres da foto nova do hero são elas (aí a foto ganha descrição com o nome delas).
 16. **Texto novo na voz delas:** o hero e o "quem somos" dizem que elas acompanham pelo WhatsApp do primeiro oi até o "bom passeio" no embarque, e que confirmam o horário de busca no hotel. Tirei isso dos prints, mas elas precisam confirmar que é assim com todo cliente.
 17. **Depoimentos:** usei 5 citações dos prints que elas já publicam, só com o primeiro nome e com as abreviações escritas por extenso. Confirmar se pode, e se preferem outras citações (`src/content/depoimentos.ts`).
 18. **Atendimento:** quem responde o WhatsApp (as duas ou uma atendente)? Em quanto tempo, e em que horário? O roteiro diz "Uma de nós responde" e deixa o prazo em lugar reservado (`config.prazoResposta`).
 19. **Pix do sinal:** nome e CNPJ (ou CPF) de quem recebe, para a pessoa conferir antes de pagar (`config.favorecidoPix`).
 20. **Turista estrangeiro:** como paga o sinal sem conta no Brasil? As políticas dizem "Pix ou transferência" em "Como funciona a reserva" e "apenas via Pix" em "Formas de pagamento". Em inglês e espanhol, o roteiro explica o que é Pix e pede para avisar no chat.
 21. **Barco cancelado pela Marinha:** o sinal volta ou a reserva é remarcada? As políticas não dizem.
+22. **Bandeiras:** o espanhol usa a bandeira da Argentina e o inglês, a dos Estados Unidos. Confirmar.
 
 ## Para a versão com Sanity
 

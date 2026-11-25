@@ -77,4 +77,33 @@ export const depoimentos: Depoimento[] = [
 ];
 
 /** Todos os prints, para a galeria "ver todas as conversas". */
-export const prints = Array.from({ length: 16 }, (_, i) => `/img/depoimentos/${String(i).padStart(2, "0")}.jpg`);
+/** Largura e altura de cada print em /img/depoimentos/NN.jpg, na ordem do arquivo. */
+export const printsTamanho: [number, number][] = [
+  [405, 720],
+  [720, 666],
+  [576, 720],
+  [415, 720],
+  [576, 720],
+  [576, 720],
+  [405, 720],
+  [576, 720],
+  [642, 720],
+  [576, 720],
+  [576, 720],
+  [406, 720],
+  [408, 720],
+  [406, 720],
+  [720, 687],
+  [605, 720],
+  [408, 720],
+  [720, 688],
+  [411, 720],
+  [500, 800],
+  [409, 720],
+  [413, 720],
+  [500, 800],
+  [500, 800],
+];
+
+/** Os 24 prints do site atual: conversas de WhatsApp, comentários e stories do Instagram. */
+export const prints = printsTamanho.map((_, i) => `/img/depoimentos/${String(i).padStart(2, "0")}.jpg`);

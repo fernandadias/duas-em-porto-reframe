@@ -358,7 +358,15 @@ const dic = {
     es: "Lo que nos llega al WhatsApp después del paseo",
   },
   verConversa: { pt: "Ver a conversa", en: "See the chat", es: "Ver la conversación" },
-  verTodasConversas: { pt: "Ver as {n} conversas", en: "See all {n} chats", es: "Ver las {n} conversaciones" },
+  printsTitulo: { pt: "Os prints, do jeito que chegaram pra gente", en: "The screenshots, just as they reached us", es: "Las capturas, tal como nos llegaron" },
+  printsApoio: {
+    pt: "{n} conversas e stories. Toque para ampliar.",
+    en: "{n} chats and stories. Tap to enlarge.",
+    es: "{n} conversaciones e historias. Tocá para ampliar.",
+  },
+  printN: { pt: "Ver o print {i} de {n}", en: "See screenshot {i} of {n}", es: "Ver la captura {i} de {n}" },
+  anteriores: { pt: "Anteriores", en: "Previous", es: "Anteriores" },
+  proximos: { pt: "Próximos", en: "Next", es: "Siguientes" },
   traduzidoDoPt: { pt: "", en: "Translated from Portuguese", es: "Traducido del portugués" },
   // Fatos da seção "Quem Somos Nós afinal? As Duas em Porto" do site atual
   // (página do roteiro de 5 dias). O número de clientes é o de lá: confirmar se mudou.

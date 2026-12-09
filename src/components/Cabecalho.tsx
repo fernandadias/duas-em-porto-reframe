@@ -9,7 +9,7 @@ import BandeiraBR from "country-flag-icons/react/3x2/BR";
 import BandeiraUS from "country-flag-icons/react/3x2/US";
 import { IDIOMAS, d, nomesIdioma, rota, type Idioma } from "@/lib/i18n";
 import { useCarregado, useRoteiro } from "@/lib/roteiro";
-import { linkWhatsSimples } from "@/lib/whatsapp";
+import { BotaoContato } from "./Contato";
 import { Icone } from "./Icone";
 
 // Bandeira de cada idioma (SVG do country-flag-icons, MIT). O espanhol usa a da
@@ -153,16 +153,15 @@ export function Cabecalho({ lang }: { lang: Idioma }) {
           </nav>
           <div className="ml-auto flex items-center gap-1">
             <TrocaIdioma lang={lang} />
-            <a
-              href={linkWhatsSimples(lang)}
-              target="_blank"
-              rel="noopener noreferrer"
+            <BotaoContato
+              lang={lang}
+              onde="cabecalho"
               className="t-rotulo-p hidden h-10 items-center gap-2 rounded-full px-3 font-medium text-tinta-2 transition-colors hover:bg-areia-2 hover:text-tinta md:flex"
               aria-label={d("falarWhats", lang)}
             >
               <Icone nome="whatsapp" className="text-lg text-[#1f9e55]" />
               <span className="hidden xl:inline">{d("falarWhats", lang)}</span>
-            </a>
+            </BotaoContato>
             <Link
               href={rota(lang, "/roteiro")}
               className={`t-rotulo-p ml-1 flex h-10 items-center gap-2 rounded-full pl-3.5 pr-2 font-semibold transition-colors ${

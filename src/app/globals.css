@@ -248,3 +248,14 @@
     transform: scale(1.25);
   }
 }
+
+/* Entrada dos botões da bio original (zoomIn do Elementor, igual à página antiga). */
+@keyframes bio-zoom {
+  from {
+    opacity: 0;
+    transform: scale3d(0.3, 0.3, 0.3);
+  }
+  50% {
+    opacity: 1;
+  }
+}

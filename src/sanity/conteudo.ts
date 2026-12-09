@@ -2,6 +2,7 @@
 import type {
   BlocoPost,
   Catalogo,
+  LinkNaBio,
   Lista,
   Pacote,
   PassoComoFunciona,
@@ -209,5 +210,17 @@ export async function obterProduto(slug: string): Promise<ProdutoDigital | null>
     paraQuem: p.paraQuem ?? [],
     naoPara: p.naoPara ?? [],
     faq: p.faq ?? [],
+  };
+}
+
+export async function obterLinkNaBio(): Promise<LinkNaBio | null> {
+  const r = semNulos<{ bio?: Partial<LinkNaBio>; fotoQuemSomos?: LinkNaBio["foto"] }>(await buscar(Q.LINK_NA_BIO)) ?? {};
+  if (!r.bio?.titulo) return null;
+  return {
+    foto: r.bio.foto ?? r.fotoQuemSomos ?? null,
+    titulo: r.bio.titulo,
+    subtitulo: r.bio.subtitulo,
+    botoes: r.bio.botoes ?? [],
+    redes: r.bio.redes ?? {},
   };
 }

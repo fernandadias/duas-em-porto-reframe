@@ -5,6 +5,7 @@ import {
   faArrowRight,
   faBed,
   faBolt,
+  faCar,
   faBookOpen,
   faCalendarDays,
   faCamera,
@@ -52,7 +53,7 @@ import {
   faGlobe,
   faSun,
 } from "@fortawesome/free-solid-svg-icons";
-import { faWhatsapp, faInstagram } from "@fortawesome/free-brands-svg-icons";
+import { faInstagram, faTiktok, faWhatsapp, faYoutube } from "@fortawesome/free-brands-svg-icons";
 
 const icones = {
   "arrow-left": faArrowLeft,
@@ -107,6 +108,9 @@ const icones = {
   sun: faSun,
   whatsapp: faWhatsapp,
   instagram: faInstagram,
+  tiktok: faTiktok,
+  youtube: faYoutube,
+  car: faCar,
 } satisfies Record<string, IconDefinition>;
 
 export type NomeIcone = keyof typeof icones;

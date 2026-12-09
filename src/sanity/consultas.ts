@@ -26,6 +26,15 @@ export const CATALOGO = `{
   "valores": *[_id == "valores"][0].linhas[]{chave, normal, alta}
 }`;
 
+export const LINK_NA_BIO = `{
+  "bio": *[_id == "linkNaBio"][0]{
+    "foto": foto${IMG}, titulo, subtitulo,
+    botoes[]{_key, titulo, subtitulo, icone, acao, link, destaque},
+    redes{instagram, tiktok, youtube}
+  },
+  "fotoQuemSomos": *[_id == "quemSomos"][0].foto{"src": asset->url, "largura": asset->metadata.dimensions.width, "altura": asset->metadata.dimensions.height, "alt": ""}
+}`;
+
 export const POLITICAS = `*[_type == "politica"] | order(ordem asc){id, titulo, itens}`;
 
 export const QUEM_SOMOS = `*[_id == "quemSomos"][0]{

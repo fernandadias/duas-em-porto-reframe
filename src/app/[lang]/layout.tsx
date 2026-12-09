@@ -4,9 +4,7 @@ import { Archivo, Commissioner, Kode_Mono } from "next/font/google";
 import { config as faConfig } from "@fortawesome/fontawesome-svg-core";
 import "@fortawesome/fontawesome-svg-core/styles.css";
 import "../globals.css";
-import { Cabecalho } from "@/components/Cabecalho";
 import { CatalogoProvider } from "@/components/CatalogoProvider";
-import { Rodape } from "@/components/Rodape";
 import { carregarCatalogo } from "@/sanity/conteudo";
 import { SanityLive } from "@/sanity/live";
 import { IDIOMAS, ehIdioma, locais } from "@/lib/i18n";
@@ -52,11 +50,8 @@ export default async function Layout({ children, params }: LayoutProps<"/[lang]"
   return (
     <html lang={locais[lang]} className={`${display.variable} ${texto.variable} ${mono.variable}`}>
       <body className="flex min-h-dvh flex-col">
-        <CatalogoProvider catalogo={catalogo}>
-          <Cabecalho lang={lang} />
-          <div className="flex-1">{children}</div>
-          <Rodape lang={lang} />
-        </CatalogoProvider>
+        {/* Cabeçalho e rodapé ficam no grupo (site); bio e /whatsapp são páginas sem menu. */}
+        <CatalogoProvider catalogo={catalogo}>{children}</CatalogoProvider>
         {/* Escuta o Sanity: quando algo é publicado, o cache é revalidado. */}
         <SanityLive includeDrafts={false} />
       </body>

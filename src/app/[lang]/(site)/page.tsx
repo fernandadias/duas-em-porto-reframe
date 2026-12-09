@@ -7,12 +7,12 @@ import { ChegadaHero } from "@/components/Chegada";
 import { BannerGuia } from "@/components/BannerGuia";
 import { Depoimentos } from "@/components/Depoimentos";
 import { SobreNos } from "@/components/SobreNos";
+import { BotaoContato } from "@/components/Contato";
 import { Icone } from "@/components/Icone";
 import { AvisoAlta } from "@/components/reserva-partes";
 import { botao } from "@/components/estilos";
 import { d, ehIdioma, rota, t, tl, type Idioma } from "@/lib/i18n";
 import { brl, getPasseio, precoPacote } from "@/lib/preco";
-import { linkWhatsPersonalizado } from "@/lib/whatsapp";
 import { carregarCatalogo, obterComoFunciona, obterPoliticas, obterProvaSocial } from "@/sanity/conteudo";
 
 function Titulo({ titulo, texto, selo }: { titulo: string; texto?: string; selo?: React.ReactNode }) {
@@ -140,10 +140,10 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         </div>
         <div className="mt-5 flex flex-col items-start justify-between gap-4 rounded-[var(--radius-card)] border border-linha bg-areia-2 p-5 sm:flex-row sm:items-center">
           <p className="t-corpo text-tinta-2">{d("roteiroPersonalizado", lang)}</p>
-          <a href={linkWhatsPersonalizado(lang)} target="_blank" rel="noopener noreferrer" className={`${botao.secundario} t-rotulo-p h-11 shrink-0`}>
+          <BotaoContato lang={lang} assunto="personalizado" onde="pacotes" className={`${botao.secundario} t-rotulo-p h-11 shrink-0`}>
             <Icone nome="whatsapp" className="text-base text-[#157a43]" />
             {d("falarSobrePacotes", lang)}
-          </a>
+          </BotaoContato>
         </div>
       </section>
 

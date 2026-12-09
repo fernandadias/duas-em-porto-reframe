@@ -151,12 +151,3 @@ export function linkWhatsSimples(lang: Idioma): string {
   };
   return linkWhats(oi[lang]);
 }
-
-export function linkWhatsPersonalizado(lang: Idioma): string {
-  const oi = {
-    pt: "Oi, meninas! Quero montar um roteiro personalizado com mais de 3 passeios.",
-    en: "Hi! I'd like a custom itinerary with more than 3 tours.",
-    es: "¡Hola, chicas! Quiero armar un itinerario a medida con más de 3 paseos.",
-  };
-  return linkWhats(oi[lang]);
-}

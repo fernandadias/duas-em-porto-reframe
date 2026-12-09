@@ -63,7 +63,7 @@ export function CardPasseio({ p, lang }: { p: Passeio; lang: Idioma }) {
           </li>
           {proxima && (
             <li className="flex items-center gap-2 font-semibold text-verde">
-              <Icone nome="plane-arrival" className="w-3.5" />
+              <Icone nome="van" className="w-3.5" />
               {d("proximaSaida", lang)}: {dataCurta(proxima, lang)}
             </li>
           )}

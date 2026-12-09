@@ -6,6 +6,7 @@ import { visionTool } from "@sanity/vision";
 import { defineConfig } from "sanity";
 import { structureTool, type StructureBuilder } from "sanity/structure";
 import { apiVersion, dataset, projectId } from "./src/sanity/env";
+import { LayoutComHeic } from "./src/sanity/heic";
 import { tiposDeSchema, unicos } from "./src/sanity/schemas";
 
 const idsUnicos = new Set<string>(unicos.map((u) => u.id));
@@ -20,6 +21,8 @@ export default defineConfig({
   projectId,
   dataset,
   schema: { types: tiposDeSchema },
+  // Foto de iPhone (HEIC) vira JPG antes do upload: o Sanity não aceita HEIC.
+  studio: { components: { layout: LayoutComHeic } },
   plugins: [
     structureTool({
       title: "Conteúdo",

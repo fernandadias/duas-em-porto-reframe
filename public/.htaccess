@@ -9,6 +9,10 @@ ErrorDocument 404 /404.html
 <IfModule mod_rewrite.c>
 RewriteEngine On
 
+# A pasta .well-known é da HostGator: é por ela que o certificado do HTTPS é
+# validado e renovado, por http. Nenhuma regra abaixo mexe nela.
+RewriteRule ^\.well-known/ - [L]
+
 # ---- 1. HTTPS e endereço sem www --------------------------------------------
 RewriteCond %{HTTPS} off
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]

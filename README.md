@@ -2,15 +2,18 @@
 
 Redesign do site de passeios da Duas em Porto (Porto Seguro, BA). O conteúdo é editado pelas clientes no Sanity, em `/studio`. O roteiro fica no navegador e fecha no WhatsApp; o guia de 5 dias fecha na Kiwify.
 
+O site é **estático** e fica na HostGator (Apache, sem Node): o `next build` gera a pasta `out/` com o conteúdo do Sanity daquele momento, e o GitHub Actions sobe essa pasta por FTP a cada publicação. Ver [Hospedagem](#hospedagem-hostgator).
+
 ## Rodar
 
 ```bash
 npm install
 npm run dev        # http://localhost:3000 (o Studio fica em /studio)
-npm run build && npm start   # produção local
+npm run build      # gera out/, a pasta que vai para a HostGator
+npx serve out      # confere a versão estática (sem o .htaccess: abrir direto em /pt/)
 ```
 
-O `.env.local` (fora do git) tem o projeto do Sanity, a chave de escrita do script de importação e o segredo do webhook. Sem ele, o site lê o dataset público `production` do projeto `mrfuwmaw`.
+O `.env.local` (fora do git) tem o projeto do Sanity e a chave de escrita do script de importação. Sem ele, o site lê o dataset público `production` do projeto `mrfuwmaw`.
 
 ## Admin (Sanity)
 
@@ -19,7 +22,7 @@ O `.env.local` (fora do git) tem o projeto do Sanity, a chave de escrita do scri
 - **Valores:** documento único `valores`, com uma linha por passeio ou pacote. A chave da linha é `<id do documento>:<linha>`, e a linha é `padrao`, `sem`/`com` (transfer opcional) ou o id da faixa com valor próprio (jet ski). A tabela do Studio é `src/sanity/TabelaValores.tsx`: ela monta as linhas a partir dos passeios e pacotes que existem, então passeio novo aparece sozinho. As faixas do passeio dizem qual coluna usam (`valor`: adulto, criança, grátis ou próprio).
 - **Migração de 25/11/2026** (`scripts/migrar-valores.ts`): a fase 1 acrescentou os valores, o transfer e a alta temporada sem apagar os campos antigos, para o site no ar não quebrar. Depois do deploy, rodar `npx tsx scripts/migrar-valores.ts --limpar` para apagar o preço das faixas, os adicionais, o preço e a validade dos pacotes e a "tabela vale até".
 - **O que fica no código:** os textos curtos da interface (`src/lib/i18n.ts`) e as categorias dos filtros (`src/content/categorias.ts`), que estão ligadas à lógica dos filtros.
-- **Quando o site atualiza:** na publicação. O Sanity chama `/api/revalidar` (webhook assinado com `SANITY_REVALIDATE_SECRET`), o cache vence na hora e a visita seguinte já vê a versão nova. Quem está com o site aberto também recebe pelo `<SanityLive />`.
+- **Quando o site atualiza:** uns minutos depois da publicação. O webhook do Sanity chama o GitHub (`repository_dispatch` do tipo `sanity-publicou`), o workflow `.github/workflows/publicar.yml` gera o site de novo e sobe só os arquivos que mudaram. Publicações seguidas entram numa fila de uma: a mais recente sempre ganha.
 - **Fotos do iPhone (HEIC):** o Sanity recusa HEIC. O Studio converte para JPG no navegador antes do upload, em qualquer campo de imagem (`src/sanity/heic.tsx`, ligado no layout do Studio). A biblioteca `heic-to` (LGPL) só é baixada quando aparece um HEIC.
 - **Schemas:** `src/sanity/schemas/`. A configuração do Studio está em `sanity.config.ts`.
 - **Leitura:** `src/sanity/consultas.ts` (GROQ) e `src/sanity/conteudo.ts`, que entrega os dados no formato de `src/content/tipos.ts`. Passeios, pacotes e configuração vão também para o navegador pelo `CatalogoProvider` (`src/lib/catalogo.ts`), para a reserva e o roteiro calcularem sem esperar a rede.
@@ -41,4 +44,28 @@ As regras e as dúvidas para as clientes estão em [REGRAS.md](REGRAS.md).
 
 ## Stack
 
-Next.js 16 (App Router, Cache Components), Tailwind 4, FontAwesome, Sanity 6 com next-sanity 13. Idiomas por rota (`/pt`, `/en`, `/es`). O roteiro fica no `localStorage`.
+Next.js 16 (App Router, exportação estática), Tailwind 4, FontAwesome, Sanity 6 com next-sanity 13. Idiomas por rota (`/pt/`, `/en/`, `/es/`). O roteiro fica no `localStorage`.
+
+## Hospedagem (HostGator)
+
+A conta da HostGator é cPanel com Apache e PHP, sem Node. Por isso o site sai do `next build` como arquivos prontos (`output: "export"` no `next.config.ts`), e o que dependia de servidor foi trocado:
+
+| Antes (Vercel) | Agora (HostGator) |
+|---|---|
+| `src/proxy.ts` mandava para `/pt` quem chegava sem idioma | Regra no `public/.htaccess` (302, como era) |
+| Webhook em `/api/revalidar` e `<SanityLive />` | Webhook do Sanity dispara um build novo no GitHub Actions |
+| Otimização de imagem do Next | Fotos do Sanity redimensionadas pelo CDN dele (`src/lib/imagem.ts`); as de `public/` vão como estão |
+| Cache Components | Fora: o build recusa na exportação estática. As consultas ao Sanity são guardadas só durante o build (`src/sanity/live.ts`) |
+| Studio servido pelo Next | `studio/index.html`; o `.htaccess` manda qualquer `/studio/...` para ele |
+
+**`public/.htaccess`** (o build copia para `out/`): HTTPS, endereço sem www, os endereços do WordPress antigo com 301 (levantados do sitemap do Yoast e da API em 09/12/2026), o Studio, o idioma e o cache. A página de erro é `src/app/global-not-found.tsx`, que vira o `404.html`.
+
+**Versão de teste:** `novo.duasemporto.com.br`, gerada com `SITE_NOINDEX=1` para o Google não indexar.
+
+### Configurar a publicação automática
+
+1. **Conta FTP só da pasta do site.** cPanel > Contas FTP: criar um usuário com o diretório `novo.duasemporto.com.br` (na troca, mudar para `duasemporto.com.br`). A conta da HostGator tem outros sites; presa à pasta, a publicação não alcança nenhum deles.
+2. **Secrets e variables no GitHub** (Settings > Secrets and variables > Actions): `FTP_SERVIDOR` (o nome do servidor que o cPanel mostra em Informações gerais, que tem certificado válido para FTPS), `FTP_USUARIO`, `FTP_SENHA`; variables `SITE_URL` e `SITE_NOINDEX`.
+3. **Token do GitHub para o Sanity.** Um fine-grained token só deste repositório, com permissão Contents: Read and write.
+4. **Webhook no Sanity** (sanity.io/manage > API > Webhooks): URL `https://api.github.com/repos/fernandadias/duas-em-porto-reframe/dispatches`, método POST, cabeçalhos `Authorization: Bearer <token>` e `Accept: application/vnd.github+json`, projeção `{"event_type": "sanity-publicou"}`, só documentos publicados, com o mesmo filtro de tipos do webhook "Revalidar o site (Vercel)", que sai na troca.
+5. **CORS do Sanity** para o Studio abrir no domínio: `npx sanity cors add https://novo.duasemporto.com.br --credentials` (e depois `https://duasemporto.com.br`).

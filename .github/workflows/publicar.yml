@@ -1,0 +1,59 @@
+# Publica o site na HostGator: gera a versão estática (pasta out/) e sobe por FTP.
+#
+# Roda quando:
+# - o Sanity avisa que algo foi publicado no Studio (webhook -> repository_dispatch);
+# - entra código novo na main;
+# - alguém clica em "Run workflow" na aba Actions do GitHub.
+#
+# Configuração (Settings > Secrets and variables > Actions):
+# - secrets FTP_SERVIDOR, FTP_USUARIO, FTP_SENHA: a conta FTP do cPanel, presa
+#   à pasta do site (novo.duasemporto.com.br na validação, duasemporto.com.br depois);
+# - variable SITE_URL: https://novo.duasemporto.com.br ou https://duasemporto.com.br;
+# - variable SITE_NOINDEX: 1 enquanto for a versão de teste (o Google não indexa).
+name: Publicar na HostGator
+
+on:
+  repository_dispatch:
+    types: [sanity-publicou]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Uma publicação por vez. Se as clientes publicam várias coisas seguidas, a que
+# está subindo termina e só a mais recente da fila roda depois: nunca para no
+# meio de um envio, e nunca sobe conteúdo velho por cima do novo.
+concurrency:
+  group: publicar-hostgator
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Gerar o site com o conteúdo publicado no Sanity
+        run: npm run build
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          SITE_NOINDEX: ${{ vars.SITE_NOINDEX }}
+
+      # Envia só o que mudou desde a última vez (o estado fica num arquivo
+      # .ftp-deploy-sync-state.json na pasta do site) e apaga o que saiu.
+      - name: Subir para a HostGator
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVIDOR }}
+          username: ${{ secrets.FTP_USUARIO }}
+          password: ${{ secrets.FTP_SENHA }}
+          protocol: ftps
+          local-dir: ./out/
+          server-dir: ./

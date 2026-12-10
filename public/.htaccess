@@ -1,0 +1,83 @@
+# Duas em Porto · site estático na HostGator (Apache).
+# O `next build` copia este arquivo para out/.htaccess. As regras rodam de cima
+# para baixo e a primeira que casa encerra (L).
+
+Options -Indexes
+DirectoryIndex index.html
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# ---- 1. HTTPS e endereço sem www --------------------------------------------
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+
+# ---- 2. Endereços do WordPress antigo (301, permanente) ---------------------
+# Levantados do sitemap do Yoast e da API do WordPress em 09/12/2026. Quem chega
+# pelo Google, por link antigo ou pela bio do Instagram cai na página certa.
+
+# Links antigos por número (?p=123, ?page_id=45): vão para a home.
+RewriteCond %{QUERY_STRING} (^|&)(p|page_id|cat|tag|author)=
+RewriteRule ^$ /pt/? [R=301,L]
+
+# Páginas
+RewriteRule ^(home|home-2|sample-page)/?$ /pt/ [R=301,L]
+RewriteRule ^passeios-porto-seguro/?$ /pt/#passeios [R=301,NE,L]
+RewriteRule ^passeios-porto-seguro-verao/?$ /pt/#passeios [R=301,NE,L]
+RewriteRule ^passeios-em-porto-seguro-bahia-ps/?$ /pt/#passeios [R=301,NE,L]
+RewriteRule ^descubri-paseos-en-porto-seguro-bahia-brasil/?$ /es/ [R=301,L]
+RewriteRule ^roteiro-de-5-dias-em-porto-seguro-bahia/?$ /pt/roteiro-de-5-dias/ [R=301,L]
+RewriteRule ^link-da-bio-clique/?$ /pt/bio/ [R=301,L]
+# A página de cupons não tem equivalente no site novo (pendência com as clientes).
+RewriteRule ^cupons-duas-em-porto-seguro/?$ /pt/ [R=301,L]
+
+# Blog: os 5 posts migrados mantêm o mesmo endereço, agora dentro de /pt/blog/.
+RewriteRule ^(4-passeios-de-barco-em-porto-seguro-bahia-brasil|passeio-parque-marinho-recife-de-fora-porto-seguro-bahia-brasil|fazenda-mae-tereza-santa-cruz-cabralia|hotel-estalagem-porto-seguro-bahia|caraiva-bahia)/?$ /pt/blog/$1/ [R=301,L]
+# Página do blog, categorias, tags, autor, feed e paginação: a lista do blog.
+RewriteRule ^porto-seguro-bahia/?$ /pt/blog/ [R=301,L]
+RewriteRule ^(category|tag|author)(/.*)?$ /pt/blog/ [R=301,L]
+RewriteRule ^(feed|comments/feed)/?$ /pt/blog/ [R=301,L]
+RewriteRule ^page/[0-9]+/?$ /pt/blog/ [R=301,L]
+# Painel, arquivos e API do WordPress não existem mais: 404 direto, sem redirecionar.
+RewriteRule ^(wp-admin|wp-content|wp-includes|wp-json|wp-login\.php|xmlrpc\.php)(/|$) - [R=404,L]
+# Sitemaps do Yoast: o site novo ainda não publica sitemap.
+RewriteRule ^([a-z_]+-)?sitemap(_index)?\.xml$ /pt/ [R=301,L]
+
+# ---- 3. Studio do Sanity (/studio) -------------------------------------------
+# O Studio é uma página só que navega no navegador: qualquer /studio/... abre
+# o studio/index.html.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^studio/.+ /studio/index.html [L]
+
+# ---- 4. Idioma --------------------------------------------------------------
+# Quem chega sem idioma na URL vai para o português (era o src/proxy.ts).
+# Temporário (302), como era no Next: o idioma padrão pode mudar.
+RewriteCond %{REQUEST_URI} !^/(pt|en|es|studio|_next|img)(/|$)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^(.*)$ /pt/$1 [R=302,L]
+</IfModule>
+
+# ---- Cache --------------------------------------------------------------------
+<IfModule mod_headers.c>
+# Arquivos com hash no nome nunca mudam: um ano no navegador.
+<If "%{REQUEST_URI} =~ m#^/_next/static/#">
+  Header set Cache-Control "public, max-age=31536000, immutable"
+</If>
+# Páginas e dados de navegação: sempre conferir, para a publicação aparecer na hora.
+<FilesMatch "\.(html|txt)$">
+  Header set Cache-Control "public, max-age=0, must-revalidate"
+</FilesMatch>
+</IfModule>
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType image/jpeg "access plus 30 days"
+ExpiresByType image/png "access plus 30 days"
+</IfModule>
+
+# ---- Compressão ---------------------------------------------------------------
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript application/javascript application/json image/svg+xml
+</IfModule>

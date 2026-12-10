@@ -1,22 +1,21 @@
-import { cacheTag } from "next/cache";
 import { createClient } from "next-sanity";
-import { defineLive } from "next-sanity/live";
 import { apiVersion, dataset, projectId } from "./env";
 
-// Leitura do conteúdo publicado. O <SanityLive /> do layout escuta o Sanity e
-// revalida o cache quando algo é publicado: a página atualiza em segundos.
+// Leitura do conteúdo publicado, na hora do build. O site é estático: quando
+// algo é publicado no Studio, o webhook do Sanity dispara um build novo no
+// GitHub Actions, que sobe o site para a HostGator.
 
-const cliente = createClient({ projectId, dataset, apiVersion, useCdn: true, perspective: "published", stega: false });
+const cliente = createClient({ projectId, dataset, apiVersion, useCdn: false, perspective: "published", stega: false });
 
-export const { sanityFetch, SanityLive } = defineLive({ client: cliente, strict: true });
+// No build, a mesma consulta vale para todas as páginas: cada uma só é pedida
+// uma vez ao Sanity. No `next dev` não guarda, para a edição aparecer na hora.
+const lidas = new Map<string, Promise<unknown>>();
+const guardar = process.env.NODE_ENV === "production";
 
-/** Etiqueta de todo o conteúdo do Sanity. O webhook de publicação revalida esta etiqueta. */
-export const ETIQUETA = "sanity";
-
-/** A fronteira de cache do site: toda leitura do Sanity passa por aqui. */
-export async function buscar<T>(query: string, params: Record<string, string> = {}): Promise<T> {
-  "use cache";
-  cacheTag(ETIQUETA);
-  const { data } = await sanityFetch({ query, params, perspective: "published", stega: false, tags: [ETIQUETA] });
-  return data as T;
+/** Toda leitura do Sanity passa por aqui. */
+export function buscar<T>(query: string, params: Record<string, string> = {}): Promise<T> {
+  if (!guardar) return cliente.fetch<T>(query, params);
+  const chave = query + JSON.stringify(params);
+  if (!lidas.has(chave)) lidas.set(chave, cliente.fetch<T>(query, params));
+  return lidas.get(chave) as Promise<T>;
 }

@@ -18,3 +18,15 @@
 - [x] `/impeccable clarify`: momento do sinal (quem responde, em quanto tempo, nome e CNPJ do Pix, regra do sinal ao lado), Pix explicado em EN e ES
 - [ ] `/impeccable harden`: tela de "roteiro enviado" com "Copiar mensagem" (feito, com Desfazer ao remover); rótulo órfão no adicional de crocs; foco preso na folha do calendário
 - [ ] `/impeccable polish`: passada final
+
+## Migração para a HostGator (09/12/2026)
+
+Código pronto no branch `hostgator-estatico` (site estático, `.htaccess` com os endereços antigos, publicação pelo GitHub Actions). Passo a passo em README.md, seção Hospedagem.
+
+- [ ] Backup do WordPress: pasta `/duasemporto.com.br` compactada e o banco do `DB_NAME` do `wp-config.php`
+- [ ] Conta FTP presa à pasta `novo.duasemporto.com.br`; secrets e variables no GitHub
+- [ ] CORS do Sanity para `https://novo.duasemporto.com.br`
+- [ ] Primeira subida no subdomínio e validação com as clientes
+- [ ] Token do GitHub e webhook do Sanity que dispara o build
+- [ ] Decidir com as clientes: a página de cupons (`/cupons-duas-em-porto-seguro/`) não tem equivalente no site novo; hoje redireciona para a home
+- [ ] Na troca: WordPress para `wordpress-antigo/`, FTP apontando para `duasemporto.com.br`, `SITE_URL` e `SITE_NOINDEX` trocados, CORS do domínio, webhook da Vercel desligado, Search Console

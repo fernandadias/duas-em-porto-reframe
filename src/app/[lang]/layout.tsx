@@ -6,7 +6,6 @@ import "@fortawesome/fontawesome-svg-core/styles.css";
 import "../globals.css";
 import { CatalogoProvider } from "@/components/CatalogoProvider";
 import { carregarCatalogo } from "@/sanity/conteudo";
-import { SanityLive } from "@/sanity/live";
 import { IDIOMAS, ehIdioma, locais } from "@/lib/i18n";
 
 faConfig.autoAddCss = false;
@@ -35,7 +34,11 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
   return {
     title: { default: "Duas em Porto · Passeios em Porto Seguro", template: "%s · Duas em Porto" },
     description: descricoes[l],
-    alternates: { languages: Object.fromEntries(IDIOMAS.map((i) => [locais[i], `/${i}`])) },
+    metadataBase: new URL(process.env.SITE_URL || "https://duasemporto.com.br"),
+    alternates: { languages: Object.fromEntries(IDIOMAS.map((i) => [locais[i], `/${i}/`])) },
+    // A versão de teste (novo.duasemporto.com.br) sai com SITE_NOINDEX=1 para
+    // não concorrer com o site oficial no Google.
+    ...(process.env.SITE_NOINDEX === "1" && { robots: { index: false, follow: false } }),
   };
 }
 
@@ -52,8 +55,6 @@ export default async function Layout({ children, params }: LayoutProps<"/[lang]"
       <body className="flex min-h-dvh flex-col">
         {/* Cabeçalho e rodapé ficam no grupo (site); bio e /whatsapp são páginas sem menu. */}
         <CatalogoProvider catalogo={catalogo}>{children}</CatalogoProvider>
-        {/* Escuta o Sanity: quando algo é publicado, o cache é revalidado. */}
-        <SanityLive includeDrafts={false} />
       </body>
     </html>
   );

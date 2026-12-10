@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { obterQuemSomos } from "@/sanity/conteudo";
 import { d, t, type Idioma } from "@/lib/i18n";
-import { linkWhatsSimples } from "@/lib/whatsapp";
+import { BotaoContato } from "./Contato";
 import { botao } from "./estilos";
 import { Credencial } from "./Credencial";
 import { Icone } from "./Icone";
@@ -63,10 +63,10 @@ export async function SobreNos({ lang }: { lang: Idioma }) {
             <p className="t-apoio max-w-[60ch] text-tinta-2">{d("sobreConfianca", lang, { parceiros })}</p>
           </div>
 
-          <a href={linkWhatsSimples(lang)} target="_blank" rel="noopener noreferrer" data-umami-event="whatsapp_link" data-umami-event-onde="quem-somos" className={`${botao.whats} mt-8 h-12`}>
+          <BotaoContato lang={lang} onde="quem-somos" className={`${botao.whats} mt-8 h-12`}>
             <Icone nome="whatsapp" className="text-lg" />
             {d("chamarGente", lang)}
-          </a>
+          </BotaoContato>
         </div>
       </div>
     </section>

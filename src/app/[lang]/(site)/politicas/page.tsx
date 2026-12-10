@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { carregarCatalogo, obterPoliticas } from "@/sanity/conteudo";
+import { BotaoContato } from "@/components/Contato";
 import { Icone } from "@/components/Icone";
 import { d, ehIdioma, t, tl } from "@/lib/i18n";
-import { linkWhatsSimples } from "@/lib/whatsapp";
+import { metadados } from "@/lib/seo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/politicas">): Promise<Metadata> {
   const { lang } = await params;
-  return { title: ehIdioma(lang) ? d("politicas", lang) : undefined };
+  return ehIdioma(lang) ? metadados({ lang, caminho: "/politicas", titulo: d("politicas", lang) }) : {};
 }
 
 export default async function PaginaPoliticas({ params }: PageProps<"/[lang]/politicas">) {
@@ -44,17 +45,10 @@ export default async function PaginaPoliticas({ params }: PageProps<"/[lang]/pol
             </section>
           ))}
         </div>
-        <a
-          href={linkWhatsSimples(lang)}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-umami-event="whatsapp_link"
-          data-umami-event-onde="politicas"
-          className="t-rotulo mt-8 inline-flex items-center gap-2 text-verde underline-offset-4 hover:underline"
-        >
+        <BotaoContato lang={lang} onde="politicas" className="t-rotulo mt-8 inline-flex items-center gap-2 text-verde underline-offset-4 hover:underline">
           <Icone nome="whatsapp" />
           {d("falarWhats", lang)}: {config.whatsappExibicao}
-        </a>
+        </BotaoContato>
       </div>
     </main>
   );

@@ -39,6 +39,7 @@ O `.env.local` (fora do git) tem o projeto do Sanity e a chave de escrita do scr
 | Preço, sinal e validação | `src/lib/preco.ts` |
 | Tela de Valores do Studio | `src/sanity/TabelaValores.tsx` |
 | Mensagem do WhatsApp e choque de horário | `src/lib/whatsapp.ts` |
+| Busca e prévia de link: endereço oficial, idiomas, imagem, dados estruturados | `src/lib/seo.ts` (imagem padrão em `public/img/compartilhar.jpg`) |
 
 As regras e as dúvidas para as clientes estão em [REGRAS.md](REGRAS.md).
 

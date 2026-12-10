@@ -35,8 +35,9 @@ const rotulos = {
   chegada: { pt: "Chegada em Porto Seguro", en: "Arrival in Porto Seguro", es: "Llegada a Porto Seguro" },
 };
 
-export function mensagemContato(dados: DadosContato, assunto: Assunto, origem: Origem, lang: Idioma): string {
-  const primeira = `${ola[lang]} ${canal[origem][lang]}${juncao[lang]}${pedido[assunto][lang]}`;
+/** `frase` troca a primeira linha: o post do blog abre com "Vim pelo artigo do Recife de Fora…". */
+export function mensagemContato(dados: DadosContato, assunto: Assunto, origem: Origem, lang: Idioma, frase?: string): string {
+  const primeira = frase?.trim() || `${ola[lang]} ${canal[origem][lang]}${juncao[lang]}${pedido[assunto][lang]}`;
   return [
     primeira,
     "",
@@ -46,8 +47,8 @@ export function mensagemContato(dados: DadosContato, assunto: Assunto, origem: O
   ].join("\n");
 }
 
-export const linkContato = (dados: DadosContato, assunto: Assunto, origem: Origem, lang: Idioma) =>
-  linkWhats(mensagemContato(dados, assunto, origem, lang));
+export const linkContato = (dados: DadosContato, assunto: Assunto, origem: Origem, lang: Idioma, frase?: string) =>
+  linkWhats(mensagemContato(dados, assunto, origem, lang, frase));
 
 /** Origem que veio no endereço (?de=instagram), para links da bio e dos perfis. */
 export function origemDaUrl(padrao: Origem = "site"): Origem {

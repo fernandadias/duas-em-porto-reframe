@@ -26,6 +26,8 @@ type Comum = {
   padraoOrigem?: Origem;
   /** Onde o contato foi aberto, para a medição: "cabecalho", "rodape", "pacotes", "bio", "pagina". */
   onde: string;
+  /** Primeira linha da mensagem no lugar da padrão (o bloco de WhatsApp do post do blog). */
+  frase?: string;
 };
 
 const titulos: Record<Assunto, { titulo: Parameters<typeof d>[0]; texto: Parameters<typeof d>[0] }> = {
@@ -39,6 +41,7 @@ export function FormContato({
   origem = "site",
   padraoOrigem = "site",
   onde,
+  frase,
   layout,
   aoFechar,
 }: Comum & { layout: "modal" | "pagina"; aoFechar?: () => void }) {
@@ -77,7 +80,7 @@ export function FormContato({
     if (!nome.trim()) return nomeRef.current?.focus();
     if (!chegada) return dataRef.current?.querySelector<HTMLElement>("button")?.focus();
     if (dados.chegada && dados.chegada !== estado.chegada) roteiro.definirChegada(dados.chegada);
-    const link = linkContato(dados, assunto, org, lang);
+    const link = linkContato(dados, assunto, org, lang, frase);
     registrar("whatsapp_contato", { onde, assunto, origem: org, pessoas });
     window.open(link, "_blank", "noopener,noreferrer");
     setEnviado(link);
@@ -181,7 +184,7 @@ export function FormContato({
             <Icone nome="chevron-down" className={`text-[0.6rem] transition-transform ${verMensagem ? "rotate-180" : ""}`} />
           </button>
           {verMensagem && (
-            <PreviaWhats texto={mensagemContato({ ...dados, nome: nome.trim() || "…" }, assunto, org, lang)} />
+            <PreviaWhats texto={mensagemContato({ ...dados, nome: nome.trim() || "…" }, assunto, org, lang, frase)} />
           )}
         </div>
       </div>
@@ -304,6 +307,7 @@ export function BotaoContato({
   origem,
   padraoOrigem,
   onde,
+  frase,
   className,
   children,
   rastreio,
@@ -335,7 +339,7 @@ export function BotaoContato({
       >
         {children}
       </button>
-      {aberto && <ModalContato lang={lang} assunto={assunto} origem={origem} padraoOrigem={padraoOrigem} onde={onde} aoFechar={fechar} />}
+      {aberto && <ModalContato lang={lang} assunto={assunto} origem={origem} padraoOrigem={padraoOrigem} onde={onde} frase={frase} aoFechar={fechar} />}
     </>
   );
 }

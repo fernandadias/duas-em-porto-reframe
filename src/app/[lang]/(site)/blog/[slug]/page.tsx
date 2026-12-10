@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { CorpoPost, dataPost, minutosDeLeitura } from "@/components/Blog";
 import { Icone } from "@/components/Icone";
 import { d, ehIdioma, rota } from "@/lib/i18n";
+import { DadosEstruturados } from "@/components/DadosEstruturados";
+import { NOME, artigo, imagemDaPrevia, metadados, trilha } from "@/lib/seo";
 import { carregarCatalogo, obterPost, obterPosts } from "@/sanity/conteudo";
 
 export async function generateStaticParams() {
@@ -15,11 +17,16 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/blog/[slug
   const { lang, slug } = await params;
   const post = await obterPost(slug);
   if (!post || !ehIdioma(lang)) return {};
-  return {
-    title: post.titulo,
-    description: post.resumo,
-    openGraph: { title: post.titulo, description: post.resumo, images: [post.capa.src], type: "article", publishedTime: post.data },
-  };
+  return metadados({
+    lang,
+    caminho: `/blog/${slug}`,
+    titulo: post.titulo,
+    descricao: post.resumo,
+    imagem: imagemDaPrevia(post.capa.src, post.capa.alt),
+    tipo: "article",
+    publicado: post.data,
+    soEmPortugues: true,
+  });
 }
 
 export default async function PaginaPost({ params }: PageProps<"/[lang]/blog/[slug]">) {
@@ -34,6 +41,16 @@ export default async function PaginaPost({ params }: PageProps<"/[lang]/blog/[sl
 
   return (
     <main className="px-5 pt-6 md:px-8 md:pt-10">
+      <DadosEstruturados
+        dados={[
+          artigo({ caminho: `/blog/${post.slug}`, titulo: post.titulo, descricao: post.resumo, imagem: post.capa.src, data: post.data }),
+          trilha("pt", [
+            { nome: NOME, caminho: "" },
+            { nome: "Blog", caminho: "/blog" },
+            { nome: post.titulo, caminho: `/blog/${post.slug}` },
+          ]),
+        ]}
+      />
       <article className="mx-auto max-w-3xl">
         <Link href={rota(lang, "/blog")} className="t-rotulo-p inline-flex items-center gap-2 font-medium text-tinta-2 hover:text-tinta">
           <Icone nome="arrow-left" className="text-xs" />

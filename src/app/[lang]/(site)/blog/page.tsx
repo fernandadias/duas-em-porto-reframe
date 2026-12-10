@@ -6,12 +6,13 @@ import { BannerGuia } from "@/components/BannerGuia";
 import { dataPost, minutosDeLeitura } from "@/components/Blog";
 import { Icone } from "@/components/Icone";
 import { d, ehIdioma, rota, type Idioma } from "@/lib/i18n";
+import { metadados } from "@/lib/seo";
 import { obterPosts } from "@/sanity/conteudo";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/blog">): Promise<Metadata> {
   const { lang } = await params;
   if (!ehIdioma(lang)) return {};
-  return { title: d("blogTitulo", lang), description: d("blogTexto", lang) };
+  return metadados({ lang, caminho: "/blog", titulo: d("blogTitulo", lang), descricao: d("blogTexto", lang) });
 }
 
 function Meta({ data, minutos, lang }: { data: string; minutos: number; lang: Idioma }) {

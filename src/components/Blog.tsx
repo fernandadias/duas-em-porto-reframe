@@ -4,8 +4,8 @@ import { Fragment } from "react";
 import type { BlocoPost, Post, Trecho } from "@/content/tipos";
 import { d, locais, rota, t, type Idioma } from "@/lib/i18n";
 import { brl, getPasseio, precoAPartir } from "@/lib/preco";
-import { linkWhats } from "@/lib/whatsapp";
 import { botao } from "./estilos";
+import { BotaoContato } from "./Contato";
 import { Icone } from "./Icone";
 
 // Desenha o corpo dos posts. No Sanity, vira o componente do Portable Text com
@@ -170,10 +170,10 @@ function Bloco({ b, lang }: { b: BlocoPost; lang: Idioma }) {
     case "whatsapp":
       return (
         <div>
-          <a href={linkWhats(b.mensagem)} target="_blank" rel="noopener noreferrer" data-umami-event="whatsapp_link" data-umami-event-onde="blog" className={`${botao.whats} h-12 px-6`}>
+          <BotaoContato lang={lang} onde="blog" frase={b.mensagem} className={`${botao.whats} h-12 px-6`}>
             <Icone nome="whatsapp" className="text-lg" />
             {d("falarWhats", lang)}
-          </a>
+          </BotaoContato>
         </div>
       );
     case "botao":

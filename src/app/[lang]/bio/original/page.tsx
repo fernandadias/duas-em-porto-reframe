@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { Fraunces, Poppins } from "next/font/google";
 import Image from "next/image";
 import { LinkRastreado } from "@/components/LinkRastreado";
-import { rota, type Idioma } from "@/lib/i18n";
+import { ehIdioma, rota, type Idioma } from "@/lib/i18n";
+import { metadados } from "@/lib/seo";
 import { linkWhats } from "@/lib/whatsapp";
 
 // Cópia da bio que está hoje em duasemporto.com.br/link-da-bio-clique, com as
@@ -13,7 +14,10 @@ import { linkWhats } from "@/lib/whatsapp";
 const poppins = Poppins({ subsets: ["latin", "latin-ext"], weight: ["500"] });
 const fraunces = Fraunces({ subsets: ["latin", "latin-ext"], weight: ["500"] });
 
-export const metadata: Metadata = { title: "Link na bio", robots: { index: false } };
+export async function generateMetadata({ params }: PageProps<"/[lang]/bio/original">): Promise<Metadata> {
+  const { lang } = await params;
+  return ehIdioma(lang) ? metadados({ lang, caminho: "/bio/original", titulo: "Link na bio", semIndice: true }) : {};
+}
 
 const INSTAGRAM = "https://www.instagram.com/duasemportoseguro";
 const LOCADORA = "https://wa.me/5573998592746?text=" + encodeURIComponent("Olá vim pela indicação das duasemporto");

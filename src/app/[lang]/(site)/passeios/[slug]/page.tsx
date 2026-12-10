@@ -9,7 +9,9 @@ import { Icone } from "@/components/Icone";
 import { Reserva } from "@/components/Reserva";
 import { textoDias } from "@/lib/datas";
 import { d, ehIdioma, rota, t, tl, type Idioma } from "@/lib/i18n";
-import { getPasseio, passeios } from "@/lib/preco";
+import { DadosEstruturados } from "@/components/DadosEstruturados";
+import { getPasseio, passeios, precoAPartir } from "@/lib/preco";
+import { NOME, imagemDaPrevia, metadados, passeioOuPacote, trilha } from "@/lib/seo";
 import { carregarCatalogo, obterPoliticas } from "@/sanity/conteudo";
 
 export async function generateStaticParams() {
@@ -21,7 +23,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/passeios/[
   await carregarCatalogo();
   const p = getPasseio(slug);
   if (!p || !ehIdioma(lang)) return {};
-  return { title: t(p.nome, lang), description: t(p.resumo, lang), openGraph: { images: [p.fotos[0]] } };
+  return metadados({ lang, caminho: `/passeios/${slug}`, titulo: t(p.nome, lang), descricao: t(p.resumo, lang), imagem: imagemDaPrevia(p.fotos[0], t(p.nome, lang)) });
 }
 
 function Lista({ titulo, itens, icone, tom = "tinta" }: { titulo: string; itens: string[]; icone: string; tom?: "verde" | "tinta" | "alerta" }) {
@@ -88,6 +90,15 @@ export default async function PaginaPasseio({ params }: PageProps<"/[lang]/passe
 
   return (
     <main className="pb-24 lg:pb-0">
+      <DadosEstruturados
+        dados={[
+          passeioOuPacote({ lang, caminho: `/passeios/${p.slug}`, nome: t(p.nome, lang), descricao: t(p.resumo, lang), fotos: p.fotos, preco: precoAPartir(p).preco }),
+          trilha(lang, [
+            { nome: NOME, caminho: "" },
+            { nome: t(p.nome, lang), caminho: `/passeios/${p.slug}` },
+          ]),
+        ]}
+      />
       <div className="mx-auto max-w-6xl md:px-8 md:pt-6">
         <nav className="t-apoio hidden items-center gap-2 pb-4 text-tinta-2 md:flex" aria-label="breadcrumb">
           <Link href={rota(lang, "/#passeios")} className="hover:text-tinta">

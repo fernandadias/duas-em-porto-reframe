@@ -6,6 +6,7 @@ import { FormContato } from "@/components/Contato";
 import { Credencial } from "@/components/Credencial";
 import { Icone } from "@/components/Icone";
 import { d, ehIdioma, rota, type Idioma } from "@/lib/i18n";
+import { metadados } from "@/lib/seo";
 
 // Página do contato rápido: o link que vai na bio, nos posts, na descrição dos
 // vídeos e no QR code, no lugar do link direto do WhatsApp. ?de=instagram (ou
@@ -13,7 +14,7 @@ import { d, ehIdioma, rota, type Idioma } from "@/lib/i18n";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/whatsapp">): Promise<Metadata> {
   const { lang } = await params;
-  return { title: d("contatoTitulo", ehIdioma(lang) ? lang : "pt"), robots: { index: false } };
+  return ehIdioma(lang) ? metadados({ lang, caminho: "/whatsapp", titulo: d("contatoTitulo", lang), semIndice: true }) : {};
 }
 
 export default async function PaginaWhatsapp({ params }: PageProps<"/[lang]/whatsapp">) {

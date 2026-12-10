@@ -5,7 +5,8 @@ import { BotaoContato } from "@/components/Contato";
 import { Icone } from "@/components/Icone";
 import { LinkRastreado } from "@/components/LinkRastreado";
 import type { BotaoBio, ImagemBio } from "@/content/tipos";
-import { rota, t, type Idioma } from "@/lib/i18n";
+import { ehIdioma, rota, t, type Idioma } from "@/lib/i18n";
+import { metadados } from "@/lib/seo";
 import { obterLinkNaBio } from "@/sanity/conteudo";
 
 // Link na bio novo, com a cara do site e as fotos e a copy da bio original
@@ -13,7 +14,11 @@ import { obterLinkNaBio } from "@/sanity/conteudo";
 // O de WhatsApp abre o formulário rápido; ?de=tiktok ou ?de=youtube muda a
 // primeira frase da mensagem (sem nada, vale Instagram, onde a bio é usada hoje).
 
-export const metadata: Metadata = { title: "Link na bio", robots: { index: false } };
+// Fora do Google, mas com a prévia de link: é o endereço que vai na bio do Instagram.
+export async function generateMetadata({ params }: PageProps<"/[lang]/bio">): Promise<Metadata> {
+  const { lang } = await params;
+  return ehIdioma(lang) ? metadados({ lang, caminho: "/bio", titulo: "Link na bio", semIndice: true }) : {};
+}
 
 /** @ do perfil, tirado do link do Instagram. */
 function arroba(link?: string) {

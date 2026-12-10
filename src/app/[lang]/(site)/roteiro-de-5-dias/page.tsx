@@ -7,6 +7,8 @@ import { Icone } from "@/components/Icone";
 import { PrintsProduto } from "@/components/PrintsProduto";
 import { d, ehIdioma, type Idioma } from "@/lib/i18n";
 import { brl } from "@/lib/preco";
+import { DadosEstruturados } from "@/components/DadosEstruturados";
+import { imagemDaPrevia, metadados, produtoDigital } from "@/lib/seo";
 import { obterProduto } from "@/sanity/conteudo";
 
 const SLUG = "roteiro-de-5-dias";
@@ -18,7 +20,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/roteiro-de
   const { lang } = await params;
   const r = await obterProduto(SLUG);
   if (!ehIdioma(lang) || !r) return {};
-  return { title: r.titulo, description: r.subtitulo, openGraph: { title: r.titulo, description: r.subtitulo, images: [r.mockup.src] } };
+  return metadados({ lang, caminho: "/roteiro-de-5-dias", titulo: r.titulo, descricao: r.subtitulo, imagem: imagemDaPrevia(r.mockup.src, r.titulo, { caber: true }) });
 }
 
 const checkout = (r: ProdutoDigital, origem: string) => `${r.checkout}?src=site-${origem}`;
@@ -82,6 +84,9 @@ export default async function PaginaRoteiro5Dias({ params }: PageProps<"/[lang]/
   return (
     // O guia e a página são em português; só o aviso segue o idioma de quem lê.
     <main lang="pt" className="pb-28 lg:pb-0">
+      <DadosEstruturados
+        dados={produtoDigital({ lang, caminho: "/roteiro-de-5-dias", nome: r.titulo, descricao: r.subtitulo, imagem: r.mockup.src, preco: r.preco.por, checkout: r.checkout })}
+      />
       {/* Topo: o que é, preço e o botão de compra */}
       <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-8 md:px-8 md:pt-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-16">
         <div>

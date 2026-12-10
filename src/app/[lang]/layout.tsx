@@ -8,6 +8,7 @@ import "../globals.css";
 import { CatalogoProvider } from "@/components/CatalogoProvider";
 import { carregarCatalogo } from "@/sanity/conteudo";
 import { IDIOMAS, ehIdioma, locais } from "@/lib/i18n";
+import { SITE, metadados } from "@/lib/seo";
 
 faConfig.autoAddCss = false;
 
@@ -23,20 +24,18 @@ export function generateStaticParams() {
   return IDIOMAS.map((lang) => ({ lang }));
 }
 
-const descricoes = {
-  pt: "Passeios em Porto Seguro, Bahia: Trancoso, Arraial d'Ajuda, Praia do Espelho, Recife de Fora, quadriciclo e mais. Monte seu roteiro e feche pelo WhatsApp.",
-  en: "Tours in Porto Seguro, Bahia: Trancoso, Arraial d'Ajuda, Praia do Espelho, Recife de Fora, ATVs and more. Plan your trip and book on WhatsApp.",
-  es: "Paseos en Porto Seguro, Bahía: Trancoso, Arraial d'Ajuda, Praia do Espelho, Recife de Fora, cuatriciclos y más. Armá tu viaje y reservá por WhatsApp.",
-};
-
 export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
   const l = ehIdioma(lang) ? lang : "pt";
+  // Padrão de toda página. Cada página completa com o seu endereço oficial, as
+  // versões nos outros idiomas e a sua imagem de prévia (src/lib/seo.ts).
+  const { description, openGraph, twitter } = metadados({ lang: l, caminho: "" });
   return {
     title: { default: "Duas em Porto · Passeios em Porto Seguro", template: "%s · Duas em Porto" },
-    description: descricoes[l],
-    metadataBase: new URL(process.env.SITE_URL || "https://duasemporto.com.br"),
-    alternates: { languages: Object.fromEntries(IDIOMAS.map((i) => [locais[i], `/${i}/`])) },
+    metadataBase: new URL(SITE),
+    description,
+    openGraph,
+    twitter,
     // A versão de teste (novo.duasemporto.com.br) sai com SITE_NOINDEX=1 para
     // não concorrer com o site oficial no Google.
     ...(process.env.SITE_NOINDEX === "1" && { robots: { index: false, follow: false } }),

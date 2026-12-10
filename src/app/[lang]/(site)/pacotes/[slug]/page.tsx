@@ -7,7 +7,9 @@ import { PacoteReserva } from "@/components/PacoteReserva";
 import { AvisoAlta } from "@/components/reserva-partes";
 import { textoDias } from "@/lib/datas";
 import { d, ehIdioma, rota, t, tl } from "@/lib/i18n";
-import { getPacote, getPasseio } from "@/lib/preco";
+import { DadosEstruturados } from "@/components/DadosEstruturados";
+import { getPacote, getPasseio, precoPacote } from "@/lib/preco";
+import { NOME, imagemDaPrevia, metadados, passeioOuPacote, trilha } from "@/lib/seo";
 import { carregarCatalogo } from "@/sanity/conteudo";
 
 export async function generateStaticParams() {
@@ -19,7 +21,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/pacotes/[s
   await carregarCatalogo();
   const pc = getPacote(slug);
   if (!pc || !ehIdioma(lang)) return {};
-  return { title: `${d("pacote", lang)} ${t(pc.nome, lang)}`, description: t(pc.resumo, lang) };
+  return metadados({ lang, caminho: `/pacotes/${slug}`, titulo: `${d("pacote", lang)} ${t(pc.nome, lang)}`, descricao: t(pc.resumo, lang), imagem: imagemDaPrevia(pc.imagem, t(pc.nome, lang)) });
 }
 
 export default async function PaginaPacote({ params }: PageProps<"/[lang]/pacotes/[slug]">) {
@@ -32,6 +34,15 @@ export default async function PaginaPacote({ params }: PageProps<"/[lang]/pacote
 
   return (
     <main className="pb-24 lg:pb-0">
+      <DadosEstruturados
+        dados={[
+          passeioOuPacote({ lang, caminho: `/pacotes/${pc.slug}`, nome: `${d("pacote", lang)} ${t(pc.nome, lang)}`, descricao: t(pc.resumo, lang), fotos: [pc.imagem, ...passeios.map((x) => x.fotos[0])].filter(Boolean), preco: precoPacote(pc).preco }),
+          trilha(lang, [
+            { nome: NOME, caminho: "" },
+            { nome: t(pc.nome, lang), caminho: `/pacotes/${pc.slug}` },
+          ]),
+        ]}
+      />
       <div className="mx-auto grid max-w-6xl gap-10 px-5 pt-6 md:px-8 md:pt-10 lg:grid-cols-[1fr_400px] lg:gap-14">
         <article className="min-w-0">
           <Link href={rota(lang, "/#pacotes")} className="t-rotulo-p inline-flex items-center gap-2 font-medium text-tinta-2 hover:text-tinta">

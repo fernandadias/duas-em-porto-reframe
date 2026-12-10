@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
 import type { Pacote } from "@/content/tipos";
+import { DadosEstruturados } from "@/components/DadosEstruturados";
 import { Catalogo } from "@/components/Catalogo";
 import { ChegadaHero } from "@/components/Chegada";
 import { BannerGuia } from "@/components/BannerGuia";
@@ -13,7 +15,13 @@ import { AvisoAlta } from "@/components/reserva-partes";
 import { botao } from "@/components/estilos";
 import { d, ehIdioma, rota, t, tl, type Idioma } from "@/lib/i18n";
 import { brl, getPasseio, precoPacote } from "@/lib/preco";
+import { agencia, metadados } from "@/lib/seo";
 import { carregarCatalogo, obterComoFunciona, obterPoliticas, obterProvaSocial } from "@/sanity/conteudo";
+
+export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
+  const { lang } = await params;
+  return ehIdioma(lang) ? metadados({ lang, caminho: "" }) : {};
+}
 
 function Titulo({ titulo, texto, selo }: { titulo: string; texto?: string; selo?: React.ReactNode }) {
   return (
@@ -79,7 +87,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!ehIdioma(lang)) notFound();
 
-  const [{ passeios, pacotes }, politicas, comoFunciona, provaSocial] = await Promise.all([
+  const [{ passeios, pacotes, config }, politicas, comoFunciona, provaSocial] = await Promise.all([
     carregarCatalogo(),
     obterPoliticas(),
     obterComoFunciona(),
@@ -89,6 +97,7 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
 
   return (
     <main>
+      <DadosEstruturados dados={agencia(lang, config)} />
       {/* Hero: a foto das duas. Abaixo de lg a foto fica em cima e se dissolve no
           verde-escuro, com o texto embaixo, fora do rosto delas. A partir de lg a foto
           ocupa tudo, as duas ficam à direita e o degradê escurece só o lado do texto. */}

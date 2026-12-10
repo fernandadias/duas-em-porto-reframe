@@ -116,12 +116,11 @@ const dic = {
   seuNome: { pt: "Seu nome", en: "Your name", es: "Tu nombre" },
   quantasPessoas: { pt: "Quantas pessoas vão", en: "How many people", es: "Cuántas personas van" },
   chegadaPorto: { pt: "Chegada em Porto Seguro", en: "Arrival in Porto Seguro", es: "Llegada a Porto Seguro" },
-  aindaNaoSei: { pt: "Ainda não sei a data", en: "I don't know the date yet", es: "Todavía no sé la fecha" },
   erroNome: { pt: "Diga seu nome.", en: "Tell us your name.", es: "Decinos tu nombre." },
   erroChegadaContato: {
-    pt: "Escolha a data de chegada ou marque que ainda não sabe.",
-    en: "Choose your arrival date or tick that you don't know yet.",
-    es: "Elegí la fecha de llegada o marcá que todavía no la sabés.",
+    pt: "Escolha a data de chegada.",
+    en: "Choose your arrival date.",
+    es: "Elegí la fecha de llegada.",
   },
   continuarWhats: { pt: "Continuar no WhatsApp", en: "Continue on WhatsApp", es: "Seguir en WhatsApp" },
   revisaAntes: {

@@ -2,9 +2,13 @@ import { defineArrayMember, defineField, defineType } from "sanity";
 
 // Link na bio (/bio): um documento só, com os botões em ordem. O botão de
 // WhatsApp abre o formulário rápido (nome, pessoas, chegada) antes do WhatsApp.
+// Foto comum aparece redonda; PNG com fundo transparente (como o mockup do
+// e-book ou a foto com o aro dourado) aparece inteiro, como foi desenhado.
 
 export const opcoesIconeBio = [
   { title: "WhatsApp", value: "whatsapp" },
+  { title: "Mão tocando (catálogo)", value: "hand-pointer" },
+  { title: "Pino de mapa (roteiro)", value: "location-dot" },
   { title: "Guarda-sol (passeios)", value: "umbrella-beach" },
   { title: "Rota (pacotes)", value: "route" },
   { title: "Livro (guia)", value: "livro" },
@@ -22,8 +26,22 @@ export const botaoBio = defineType({
   type: "object",
   fields: [
     defineField({ name: "titulo", title: "Título", type: "textoI18n", validation: (r) => r.required() }),
-    defineField({ name: "subtitulo", title: "Linha de apoio", type: "textoI18n", description: '"Online das 9h às 20h", "Catálogo com preços e datas".' }),
-    defineField({ name: "icone", title: "Ícone", type: "string", options: { list: opcoesIconeBio }, validation: (r) => r.required() }),
+    defineField({ name: "subtitulo", title: "Linha de apoio", type: "textoI18n", description: '"Online das 9h às 20h", "Catálogo online".' }),
+    defineField({
+      name: "imagem",
+      title: "Imagem",
+      type: "image",
+      options: { hotspot: true },
+      description: "Foto comum aparece redonda. PNG com fundo transparente aparece inteiro. Vazia: só o ícone.",
+    }),
+    defineField({
+      name: "icone",
+      title: "Ícone",
+      type: "string",
+      description: "Aparece no canto da imagem, ou sozinho quando não tem imagem.",
+      options: { list: opcoesIconeBio },
+      validation: (r) => r.required(),
+    }),
     defineField({
       name: "acao",
       title: "O que o botão faz",
@@ -61,20 +79,16 @@ export const linkNaBio = defineType({
   title: "Link na bio",
   type: "document",
   fields: [
-    defineField({ name: "foto", title: "Foto", type: "imagemComAlt", description: "Vazia: usa a foto de Quem somos." }),
+    defineField({ name: "foto", title: "Foto", type: "imagemComAlt", description: "Foto comum aparece redonda; PNG com fundo transparente aparece inteiro. Vazia: usa a foto de Quem somos." }),
     defineField({ name: "titulo", title: "Nome", type: "textoI18n", validation: (r) => r.required() }),
-    defineField({ name: "subtitulo", title: "Linha de apoio", type: "textoI18n" }),
+    defineField({ name: "subtitulo", title: "Linha de apoio", type: "textoI18n", description: "Opcional, embaixo do nome." }),
     defineField({ name: "botoes", title: "Botões, em ordem", type: "array", of: [defineArrayMember({ type: "botaoBio" })], validation: (r) => r.required().min(1) }),
     defineField({
       name: "redes",
-      title: "Redes sociais",
+      title: "Instagram",
       type: "object",
-      description: "Link completo do perfil. Vazio: o ícone não aparece.",
-      fields: [
-        defineField({ name: "instagram", title: "Instagram", type: "url" }),
-        defineField({ name: "tiktok", title: "TikTok", type: "url" }),
-        defineField({ name: "youtube", title: "YouTube", type: "url" }),
-      ],
+      description: "A foto e o @ do topo levam para este perfil.",
+      fields: [defineField({ name: "instagram", title: "Link do perfil", type: "url" })],
     }),
   ],
   preview: { prepare: () => ({ title: "Link na bio" }) },

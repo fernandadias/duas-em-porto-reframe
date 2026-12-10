@@ -6,6 +6,7 @@ import {
   faBed,
   faBolt,
   faCar,
+  faHandPointer,
   faBookOpen,
   faCalendarDays,
   faCamera,
@@ -111,6 +112,7 @@ const icones = {
   tiktok: faTiktok,
   youtube: faYoutube,
   car: faCar,
+  "hand-pointer": faHandPointer,
 } satisfies Record<string, IconDefinition>;
 
 export type NomeIcone = keyof typeof icones;

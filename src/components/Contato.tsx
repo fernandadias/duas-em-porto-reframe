@@ -47,7 +47,6 @@ export function FormContato({
   const [nome, setNome] = useState("");
   const [pessoas, setPessoas] = useState(2);
   const [chegada, setChegada] = useState<ISO | null>(null);
-  const [semData, setSemData] = useState(false);
   const [tentou, setTentou] = useState(false);
   const [enviado, setEnviado] = useState<string | null>(null);
   const [verMensagem, setVerMensagem] = useState(false);
@@ -69,17 +68,17 @@ export function FormContato({
   }, [enviado]);
 
   const erroNome = tentou && !nome.trim() ? d("erroNome", lang) : undefined;
-  const erroData = tentou && !semData && !chegada ? d("erroChegadaContato", lang) : undefined;
-  const dados = { nome, pessoas, chegada: semData ? null : chegada };
+  const erroData = tentou && !chegada ? d("erroChegadaContato", lang) : undefined;
+  const dados = { nome, pessoas, chegada };
 
   function enviar(e: React.FormEvent) {
     e.preventDefault();
     setTentou(true);
     if (!nome.trim()) return nomeRef.current?.focus();
-    if (!semData && !chegada) return dataRef.current?.querySelector<HTMLElement>("button")?.focus();
+    if (!chegada) return dataRef.current?.querySelector<HTMLElement>("button")?.focus();
     if (dados.chegada && dados.chegada !== estado.chegada) roteiro.definirChegada(dados.chegada);
     const link = linkContato(dados, assunto, org, lang);
-    registrar("whatsapp_contato", { onde, assunto, origem: org, pessoas, data: semData ? "nao-sabe" : "sim" });
+    registrar("whatsapp_contato", { onde, assunto, origem: org, pessoas });
     window.open(link, "_blank", "noopener,noreferrer");
     setEnviado(link);
   }
@@ -157,29 +156,18 @@ export function FormContato({
 
         <div ref={dataRef}>
           <p className="t-rotulo-p mb-1.5 font-semibold text-tinta">{d("chegadaPorto", lang)}</p>
-          {!semData && (
-            <CampoData
-              lang={lang}
-              rotulo={d("chegadaPorto", lang)}
-              rotuloVisivel={false}
-              icone="plane-arrival"
-              valor={chegada}
-              aoEscolher={setChegada}
-              // "Hoje" só no navegador: a página /whatsapp é gerada antes, no servidor.
-              min={carregado ? hojeISO() : undefined}
-              inicio={chegada}
-              erro={erroData}
-            />
-          )}
-          <label className="mt-1.5 flex min-h-11 cursor-pointer items-center gap-3">
-            <input
-              type="checkbox"
-              checked={semData}
-              onChange={(e) => setSemData(e.target.checked)}
-              className="h-5 w-5 shrink-0 accent-[var(--color-verde)]"
-            />
-            <span className="t-apoio text-tinta">{d("aindaNaoSei", lang)}</span>
-          </label>
+          <CampoData
+            lang={lang}
+            rotulo={d("chegadaPorto", lang)}
+            rotuloVisivel={false}
+            icone="plane-arrival"
+            valor={chegada}
+            aoEscolher={setChegada}
+            // "Hoje" só no navegador: a página /whatsapp é gerada antes, no servidor.
+            min={carregado ? hojeISO() : undefined}
+            inicio={chegada}
+            erro={erroData}
+          />
         </div>
 
         <div>

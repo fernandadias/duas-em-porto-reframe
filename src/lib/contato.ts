@@ -33,7 +33,6 @@ const rotulos = {
   nome: { pt: "Nome", en: "Name", es: "Nombre" },
   pessoas: { pt: "Pessoas", en: "People", es: "Personas" },
   chegada: { pt: "Chegada em Porto Seguro", en: "Arrival in Porto Seguro", es: "Llegada a Porto Seguro" },
-  naoSei: { pt: "ainda não sei", en: "not sure yet", es: "todavía no sé" },
 };
 
 export function mensagemContato(dados: DadosContato, assunto: Assunto, origem: Origem, lang: Idioma): string {
@@ -43,7 +42,7 @@ export function mensagemContato(dados: DadosContato, assunto: Assunto, origem: O
     "",
     `*${rotulos.nome[lang]}:* ${dados.nome.trim()}`,
     `*${rotulos.pessoas[lang]}:* ${dados.pessoas}`,
-    `*${rotulos.chegada[lang]}:* ${dados.chegada ? dataMensagem(dados.chegada, lang) : rotulos.naoSei[lang]}`,
+    `*${rotulos.chegada[lang]}:* ${dados.chegada ? dataMensagem(dados.chegada, lang) : ""}`,
   ].join("\n");
 }
 

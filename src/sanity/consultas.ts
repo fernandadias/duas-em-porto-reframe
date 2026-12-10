@@ -2,6 +2,8 @@
 // src/content/tipos.ts, para os componentes não precisarem saber do Sanity.
 
 const IMG = `{"src": asset->url, "largura": asset->metadata.dimensions.width, "altura": asset->metadata.dimensions.height, "alt": coalesce(alt, "")}`;
+// Na bio, PNG com fundo transparente aparece inteiro; o resto, redondo.
+const IMG_BIO = `{"src": asset->url, "largura": asset->metadata.dimensions.width, "altura": asset->metadata.dimensions.height, "alt": coalesce(alt, ""), "opaca": coalesce(asset->metadata.isOpaque, true)}`;
 
 const PASSEIO = `{
   _id, "slug": slug.current, nome, nomeCurto, resumo, descricao, comQuem, estilo, ordem, destaque,
@@ -28,11 +30,11 @@ export const CATALOGO = `{
 
 export const LINK_NA_BIO = `{
   "bio": *[_id == "linkNaBio"][0]{
-    "foto": foto${IMG}, titulo, subtitulo,
-    botoes[]{_key, titulo, subtitulo, icone, acao, link, destaque},
-    redes{instagram, tiktok, youtube}
+    "foto": foto${IMG_BIO}, titulo, subtitulo,
+    botoes[]{_key, titulo, subtitulo, "imagem": imagem${IMG_BIO}, icone, acao, link, destaque},
+    redes{instagram}
   },
-  "fotoQuemSomos": *[_id == "quemSomos"][0].foto{"src": asset->url, "largura": asset->metadata.dimensions.width, "altura": asset->metadata.dimensions.height, "alt": ""}
+  "fotoQuemSomos": *[_id == "quemSomos"][0].foto{"src": asset->url, "largura": asset->metadata.dimensions.width, "altura": asset->metadata.dimensions.height, "alt": "", "opaca": true}
 }`;
 
 export const POLITICAS = `*[_type == "politica"] | order(ordem asc){id, titulo, itens}`;

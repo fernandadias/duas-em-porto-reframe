@@ -303,10 +303,14 @@ export type Depoimento = {
 export type ProvaSocial = { depoimentos: Depoimento[]; prints: ImagemMedida[] };
 
 /** Botão do link na bio. "whatsapp" abre o formulário rápido; "link" vai para o endereço. */
+/** Imagem da bio: opaca aparece redonda; com fundo transparente, inteira. */
+export type ImagemBio = ImagemMedida & { opaca: boolean };
+
 export type BotaoBio = {
   _key: string;
   titulo: Texto;
   subtitulo?: Texto;
+  imagem?: ImagemBio;
   icone: string;
   acao: "whatsapp" | "link";
   link?: string;
@@ -314,11 +318,11 @@ export type BotaoBio = {
 };
 
 export type LinkNaBio = {
-  foto: ImagemMedida | null;
+  foto: ImagemBio | null;
   titulo: Texto;
   subtitulo?: Texto;
   botoes: BotaoBio[];
-  redes: { instagram?: string; tiktok?: string; youtube?: string };
+  redes: { instagram?: string };
 };
 
 /** O que os componentes do navegador precisam para calcular preço, datas e a mensagem. */

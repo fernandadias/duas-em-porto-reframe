@@ -6,10 +6,11 @@
 # - alguém clica em "Run workflow" na aba Actions do GitHub.
 #
 # Configuração (Settings > Secrets and variables > Actions):
-# - secrets FTP_SERVIDOR, FTP_USUARIO, FTP_SENHA: a conta FTP do cPanel, presa
-#   à pasta do site (novo.duasemporto.com.br na validação, duasemporto.com.br depois);
-# - variable SITE_URL: https://novo.duasemporto.com.br ou https://duasemporto.com.br;
-# - variable SITE_NOINDEX: 1 enquanto for a versão de teste (o Google não indexa).
+# - secrets FTP_SERVIDOR (br990.hostgator.com.br: o certificado do FTP é de
+#   *.hostgator.com.br), FTP_USUARIO e FTP_SENHA: a conta FTP do cPanel presa à
+#   pasta duasemporto.com.br, para a publicação não alcançar os outros sites da conta;
+# - variables opcionais: SITE_URL (sem ela, https://duasemporto.com.br) e
+#   SITE_NOINDEX=1 só para uma versão de teste (o Google não indexa).
 name: Publicar na HostGator
 
 on:
@@ -31,9 +32,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm

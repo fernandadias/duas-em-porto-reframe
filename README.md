@@ -62,10 +62,14 @@ A conta da HostGator é cPanel com Apache e PHP, sem Node. Por isso o site sai d
 
 **Versão de teste:** `novo.duasemporto.com.br`, gerada com `SITE_NOINDEX=1` para o Google não indexar.
 
-### Configurar a publicação automática
+### Publicação automática
 
-1. **Conta FTP só da pasta do site.** cPanel > Contas FTP: criar um usuário com o diretório `novo.duasemporto.com.br` (na troca, mudar para `duasemporto.com.br`). A conta da HostGator tem outros sites; presa à pasta, a publicação não alcança nenhum deles.
-2. **Secrets e variables no GitHub** (Settings > Secrets and variables > Actions): `FTP_SERVIDOR` (o nome do servidor que o cPanel mostra em Informações gerais, que tem certificado válido para FTPS), `FTP_USUARIO`, `FTP_SENHA`; variables `SITE_URL` e `SITE_NOINDEX`.
-3. **Token do GitHub para o Sanity.** Um fine-grained token só deste repositório, com permissão Contents: Read and write.
-4. **Webhook no Sanity** (sanity.io/manage > API > Webhooks): URL `https://api.github.com/repos/fernandadias/duas-em-porto-reframe/dispatches`, método POST, cabeçalhos `Authorization: Bearer <token>` e `Accept: application/vnd.github+json`, projeção `{"event_type": "sanity-publicou"}`, só documentos publicados, com o mesmo filtro de tipos do webhook "Revalidar o site (Vercel)", que sai na troca.
-5. **CORS do Sanity** para o Studio abrir no domínio: `npx sanity cors add https://novo.duasemporto.com.br --credentials` (e depois `https://duasemporto.com.br`).
+Configurada em 09/12/2026, quando o site entrou no domínio.
+
+1. **Conta FTP só da pasta do site:** `deploy@duasemporto.com.br`, com o diretório `duasemporto.com.br`. A conta da HostGator tem outros sites; presa à pasta, a publicação não alcança nenhum deles.
+2. **Secrets no GitHub** (Settings > Secrets and variables > Actions): `FTP_SERVIDOR` = `br990.hostgator.com.br` (o certificado do FTP é de `*.hostgator.com.br`: com o IP ou `ftp.duasemporto.com.br` a conexão segura falha), `FTP_USUARIO`, `FTP_SENHA`. Variables só para uma versão de teste: `SITE_URL` e `SITE_NOINDEX=1`.
+3. **Token do GitHub para o Sanity:** fine-grained, só deste repositório, com Contents: Read and write.
+4. **Webhook no Sanity** (sanity.io/manage > API > Webhooks): URL `https://api.github.com/repos/fernandadias/duas-em-porto-reframe/dispatches`, método POST, cabeçalhos `Authorization: Bearer <token>` e `Accept: application/vnd.github+json`, projeção `{"event_type": "sanity-publicou"}`, só documentos publicados, com o filtro dos tipos de conteúdo.
+5. **CORS do Sanity:** `https://duasemporto.com.br` e `https://novo.duasemporto.com.br`, com credenciais.
+
+**Voltar para o WordPress:** primeiro apagar a conta FTP `deploy` (senão a próxima publicação sobe o site novo por cima), depois tirar o conteúdo de `/duasemporto.com.br` (menos `.well-known`) e trazer de volta o de `/wordpress-antigo`. O banco do WordPress não foi tocado.

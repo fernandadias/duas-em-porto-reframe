@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   output: "export",
   // /pt/passeios/trancoso/ vira pasta com index.html: o Apache serve sem regra.
   trailingSlash: true,
+  // O ID do build vai em toda página. Preso ao commit (GITHUB_SHA no Actions),
+  // ele só muda quando o código muda: uma publicação no Studio regera o site,
+  // mas só as páginas cujo conteúdo mudou sobem por FTP de novo.
+  generateBuildId: async () => process.env.GITHUB_SHA?.slice(0, 12) || null,
   // Cache Components e Partial Prefetching ficam de fora: dependem de servidor
   // (o build recusa com "PPR cannot be enabled in export mode").
   // Sem servidor não há otimização de imagem do Next: as fotos do Sanity saem

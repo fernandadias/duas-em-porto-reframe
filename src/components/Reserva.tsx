@@ -274,7 +274,7 @@ export function Reserva({ p, lang }: { p: Passeio; lang: Idioma }) {
               {editandoId ? d("salvarAlteracoes", lang) : d("adicionarRoteiro", lang)}
             </button>
             {linkAgora ? (
-              <a href={linkAgora} target="_blank" rel="noopener noreferrer" className={`${botao.secundario} ${tamanhoBotao}`}>
+              <a href={linkAgora} target="_blank" rel="noopener noreferrer" data-umami-event="whatsapp_reservar_agora" data-umami-event-passeio={p.slug} className={`${botao.secundario} ${tamanhoBotao}`}>
                 <Icone nome="whatsapp" className="shrink-0 text-lg text-[#157a43]" />
                 {d("reservarAgora", lang)}
               </a>

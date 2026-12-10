@@ -42,7 +42,7 @@ function Preco({ r }: { r: ProdutoDigital }) {
 
 function Comprar({ r, origem, texto, className = "" }: { r: ProdutoDigital; origem: string; texto: string; className?: string }) {
   return (
-    <a href={checkout(r, origem)} className={`${botao.primario} h-13 px-7 ${className}`}>
+    <a href={checkout(r, origem)} data-umami-event="kiwify_checkout" data-umami-event-origem={origem} className={`${botao.primario} h-13 px-7 ${className}`}>
       {texto}
       <Icone nome="arrow-right" className="text-sm" />
     </a>
@@ -284,7 +284,7 @@ export default async function PaginaRoteiro5Dias({ params }: PageProps<"/[lang]/
             </p>
             <p className="t-preco">{brl(r.preco.por)}</p>
           </div>
-          <a href={checkout(r, "barra")} className={`${botao.primario} t-rotulo-p h-11 px-5 font-semibold`}>
+          <a href={checkout(r, "barra")} data-umami-event="kiwify_checkout" data-umami-event-origem="barra" className={`${botao.primario} t-rotulo-p h-11 px-5 font-semibold`}>
             Quero o roteiro
           </a>
         </div>

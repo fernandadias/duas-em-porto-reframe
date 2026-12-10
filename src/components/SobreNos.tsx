@@ -63,7 +63,7 @@ export async function SobreNos({ lang }: { lang: Idioma }) {
             <p className="t-apoio max-w-[60ch] text-tinta-2">{d("sobreConfianca", lang, { parceiros })}</p>
           </div>
 
-          <a href={linkWhatsSimples(lang)} target="_blank" rel="noopener noreferrer" className={`${botao.whats} mt-8 h-12`}>
+          <a href={linkWhatsSimples(lang)} target="_blank" rel="noopener noreferrer" data-umami-event="whatsapp_link" data-umami-event-onde="quem-somos" className={`${botao.whats} mt-8 h-12`}>
             <Icone nome="whatsapp" className="text-lg" />
             {d("chamarGente", lang)}
           </a>

@@ -48,6 +48,8 @@ export default async function PaginaPoliticas({ params }: PageProps<"/[lang]/pol
           href={linkWhatsSimples(lang)}
           target="_blank"
           rel="noopener noreferrer"
+          data-umami-event="whatsapp_link"
+          data-umami-event-onde="politicas"
           className="t-rotulo mt-8 inline-flex items-center gap-2 text-verde underline-offset-4 hover:underline"
         >
           <Icone nome="whatsapp" />

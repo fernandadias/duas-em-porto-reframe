@@ -421,7 +421,7 @@ export function RoteiroView({ lang }: { lang: Idioma }) {
                     </div>
                   )}
                   {link ? (
-                    <a href={link} target="_blank" rel="noopener noreferrer" onClick={aoEnviar} className={`${botao.whats} h-13 w-full py-3.5`}>
+                    <a href={link} target="_blank" rel="noopener noreferrer" onClick={aoEnviar} data-umami-event="whatsapp_roteiro" data-umami-event-onde="roteiro" data-umami-event-itens={itens.length} className={`${botao.whats} h-13 w-full py-3.5`}>
                       <Icone nome="whatsapp" className="text-xl" />
                       {d("enviarWhats", lang)}
                     </a>
@@ -482,7 +482,7 @@ export function RoteiroView({ lang }: { lang: Idioma }) {
                     <p className="t-preco">{brl(total)}</p>
                   </div>
                   {link ? (
-                    <a href={link} target="_blank" rel="noopener noreferrer" onClick={aoEnviar} className={`${botao.whats} t-rotulo-p h-11 px-5 font-semibold`}>
+                    <a href={link} target="_blank" rel="noopener noreferrer" onClick={aoEnviar} data-umami-event="whatsapp_roteiro" data-umami-event-onde="barra" data-umami-event-itens={itens.length} className={`${botao.whats} t-rotulo-p h-11 px-5 font-semibold`}>
                       <Icone nome="whatsapp" className="text-lg" />
                       {{ pt: "Enviar roteiro", en: "Send my trip", es: "Enviar viaje" }[lang]}
                     </a>

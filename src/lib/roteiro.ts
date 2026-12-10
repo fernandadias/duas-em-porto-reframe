@@ -5,6 +5,7 @@
 // WhatsApp), então isto não muda.
 import { useSyncExternalStore } from "react";
 import type { ISO } from "./datas";
+import { registrar } from "./medir";
 import type { Item, ItemPasseio } from "./preco";
 
 export type Estado = {
@@ -97,6 +98,7 @@ export const roteiro = {
   adicionar(item: Item) {
     const e = ler();
     gravar({ ...e, itens: [...e.itens, item] });
+    registrar("roteiro_adicionar", { tipo: item.tipo, slug: item.tipo === "passeio" ? item.passeio : item.pacote, itens: e.itens.length + 1 });
   },
   atualizar(item: Item) {
     const e = ler();

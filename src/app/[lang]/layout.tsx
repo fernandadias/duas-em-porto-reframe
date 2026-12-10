@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { notFound } from "next/navigation";
 import { Archivo, Commissioner, Kode_Mono } from "next/font/google";
 import { config as faConfig } from "@fortawesome/fontawesome-svg-core";
@@ -55,6 +56,15 @@ export default async function Layout({ children, params }: LayoutProps<"/[lang]"
       <body className="flex min-h-dvh flex-col">
         {/* Cabeçalho e rodapé ficam no grupo (site); bio e /whatsapp são páginas sem menu. */}
         <CatalogoProvider catalogo={catalogo}>{children}</CatalogoProvider>
+        {/* Umami (sem cookies). Só conta no domínio oficial: o subdomínio de
+            teste e o computador de quem desenvolve ficam fora dos números.
+            Os eventos saem de src/lib/medir.ts e dos atributos data-umami-event. */}
+        <Script
+          src="https://cloud.umami.is/script.js"
+          data-website-id="2c1261da-ee37-498e-9657-fab53929713a"
+          data-domains="duasemporto.com.br"
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   );

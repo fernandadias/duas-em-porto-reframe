@@ -30,7 +30,8 @@ concurrency:
 jobs:
   publicar:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # A primeira publicação sobe o site inteiro (uns 1.500 arquivos) e demora.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
 

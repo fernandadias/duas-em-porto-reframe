@@ -170,7 +170,7 @@ function Bloco({ b, lang }: { b: BlocoPost; lang: Idioma }) {
     case "whatsapp":
       return (
         <div>
-          <a href={linkWhats(b.mensagem)} target="_blank" rel="noopener noreferrer" className={`${botao.whats} h-12 px-6`}>
+          <a href={linkWhats(b.mensagem)} target="_blank" rel="noopener noreferrer" data-umami-event="whatsapp_link" data-umami-event-onde="blog" className={`${botao.whats} h-12 px-6`}>
             <Icone nome="whatsapp" className="text-lg" />
             {d("falarWhats", lang)}
           </a>

@@ -47,8 +47,8 @@ RewriteRule ^(feed|comments/feed)/?$ /pt/blog/ [R=301,L]
 RewriteRule ^page/[0-9]+/?$ /pt/blog/ [R=301,L]
 # Painel, arquivos e API do WordPress não existem mais: 404 direto, sem redirecionar.
 RewriteRule ^(wp-admin|wp-content|wp-includes|wp-json|wp-login\.php|xmlrpc\.php)(/|$) - [R=404,L]
-# Sitemaps do Yoast: o site novo ainda não publica sitemap.
-RewriteRule ^([a-z_]+-)?sitemap(_index)?\.xml$ /pt/ [R=301,L]
+# Sitemaps do Yoast e do WordPress: o sitemap novo (src/app/sitemap.ts).
+RewriteRule ^(sitemap_index|[a-z_]+-sitemap[0-9]*)\.xml$ /sitemap.xml [R=301,L]
 
 # ---- 3. Studio do Sanity (/studio) -------------------------------------------
 # O Studio é uma página só que navega no navegador: qualquer /studio/... abre

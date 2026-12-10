@@ -21,12 +21,15 @@
 
 ## Migração para a HostGator (09/12/2026)
 
-Código pronto no branch `hostgator-estatico` (site estático, `.htaccess` com os endereços antigos, publicação pelo GitHub Actions). Passo a passo em README.md, seção Hospedagem.
+Código pronto no branch `hostgator-estatico` (site estático, `.htaccess` com os endereços antigos, sitemap, publicação pelo GitHub Actions). Versão de teste no ar em novo.duasemporto.com.br. Decidido em 09/12: sem backup nosso (a cliente fez o dela) e troca antes de ligar a publicação automática.
 
-- [ ] Backup do WordPress: pasta `/duasemporto.com.br` compactada e o banco do `DB_NAME` do `wp-config.php`
-- [ ] Conta FTP presa à pasta `novo.duasemporto.com.br`; secrets e variables no GitHub
-- [ ] CORS do Sanity para `https://novo.duasemporto.com.br`
-- [ ] Primeira subida no subdomínio e validação com as clientes
-- [ ] Token do GitHub e webhook do Sanity que dispara o build
+- [ ] Ok das clientes
+- [ ] Troca: zip de produção em `/duasemporto.com.br`, WordPress para `/wordpress-antigo` (menos `.well-known`), extrair
+- [ ] CORS do Sanity para `https://duasemporto.com.br` e conferência no ar
+- [ ] Conta FTP presa a `duasemporto.com.br`; secrets no GitHub
+- [ ] Merge na main e push (primeira publicação automática)
+- [ ] Token do GitHub, webhook do Sanity que dispara o build; webhook da Vercel desligado
+- [ ] Teste: publicar no Studio e ver no site
 - [ ] Decidir com as clientes: a página de cupons (`/cupons-duas-em-porto-seguro/`) não tem equivalente no site novo; hoje redireciona para a home
-- [ ] Na troca: WordPress para `wordpress-antigo/`, FTP apontando para `duasemporto.com.br`, `SITE_URL` e `SITE_NOINDEX` trocados, CORS do domínio, webhook da Vercel desligado, Search Console
+- [ ] Convidar a Laura no Sanity
+- [ ] Depois: sitemap no Search Console; `/wordpress-antigo` apagada em uns 30 dias; subdomínio `novo` apagado; projeto da Vercel

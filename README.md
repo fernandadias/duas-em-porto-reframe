@@ -58,7 +58,7 @@ A conta da HostGator é cPanel com Apache e PHP, sem Node. Por isso o site sai d
 | Cache Components | Fora: o build recusa na exportação estática. As consultas ao Sanity são guardadas só durante o build (`src/sanity/live.ts`) |
 | Studio servido pelo Next | `studio/index.html`; o `.htaccess` manda qualquer `/studio/...` para ele |
 
-**`public/.htaccess`** (o build copia para `out/`): HTTPS, endereço sem www, os endereços do WordPress antigo com 301 (levantados do sitemap do Yoast e da API em 09/12/2026), o Studio, o idioma e o cache. A página de erro é `src/app/global-not-found.tsx`, que vira o `404.html`.
+**`public/.htaccess`** (o build copia para `out/`): HTTPS, endereço sem www, os endereços do WordPress antigo com 301 (levantados do sitemap do Yoast e da API em 09/12/2026), o Studio, o idioma e o cache. A página de erro é `src/app/global-not-found.tsx`, que vira o `404.html`. O `sitemap.xml` e o `robots.txt` saem de `src/app/sitemap.ts` e `src/app/robots.ts`, e os sitemaps antigos do Yoast redirecionam para o novo.
 
 **Versão de teste:** `novo.duasemporto.com.br`, gerada com `SITE_NOINDEX=1` para o Google não indexar.
 
